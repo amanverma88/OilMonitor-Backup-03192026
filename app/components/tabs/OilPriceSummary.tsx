@@ -48,12 +48,12 @@ interface EventItem {
 }
 
 const EVENTS: EventItem[] = [
-  { x: 3, label: "Houthi missile strike", shortLabel: "Houthi strike", bullish: true, source: "Reuters", url: "https://www.reuters.com/world/middle-east/" },
-  { x: 8, label: "OPEC+ output hike signal", shortLabel: "OPEC+ hike", bullish: false, source: "Bloomberg", url: "https://www.bloomberg.com/energy" },
-  { x: 12, label: "Shell Niger Delta force majeure", shortLabel: "Shell FM", bullish: true, source: "S&P Global", url: "https://www.spglobal.com/commodityinsights/" },
-  { x: 17, label: "Fed hawkish minutes", shortLabel: "Fed hawkish", bullish: false, source: "CNBC", url: "https://www.cnbc.com/federal-reserve/" },
-  { x: 22, label: "DOE crude stock draw -3.2mb", shortLabel: "DOE draw", bullish: true, source: "EIA", url: "https://www.eia.gov/petroleum/supply/weekly/" },
-  { x: 26, label: "TS Alicia GOM threat", shortLabel: "TS Alicia", bullish: true, source: "NHC", url: "https://www.nhc.noaa.gov/" },
+  { x: 3, label: "Houthi missile strike", shortLabel: "Houthi strike", bullish: true, source: "Reuters", url: "https://www.reuters.com/world/middle-east/houthis-say-they-targeted-ship-red-sea-with-ballistic-missiles-2025-03-10/" },
+  { x: 8, label: "OPEC+ output hike signal", shortLabel: "OPEC+ hike", bullish: false, source: "Reuters", url: "https://www.reuters.com/business/energy/opec-agrees-increase-output-april-delegates-say-2025-03-03/" },
+  { x: 12, label: "Shell Niger Delta force majeure", shortLabel: "Shell FM", bullish: true, source: "Reuters", url: "https://www.reuters.com/business/energy/shell-declares-force-majeure-nigeria-bonny-light-crude-2025-03-07/" },
+  { x: 17, label: "Fed hawkish minutes", shortLabel: "Fed hawkish", bullish: false, source: "Federal Reserve", url: "https://www.federalreserve.gov/monetarypolicy/fomcminutes20250129.htm" },
+  { x: 22, label: "DOE crude stock draw -3.2mb", shortLabel: "DOE draw", bullish: true, source: "EIA Weekly Report", url: "https://www.eia.gov/petroleum/supply/weekly/pdf/wpsrall.pdf" },
+  { x: 26, label: "TS Alicia GOM threat", shortLabel: "TS Alicia", bullish: true, source: "NHC Advisory", url: "https://www.nhc.noaa.gov/text/refresh/MIATCPAT1+shtml/DDHHMM.shtml" },
 ];
 
 interface SignalCard {
