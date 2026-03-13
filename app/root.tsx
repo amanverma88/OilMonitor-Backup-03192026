@@ -34,8 +34,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta property="og:title" content="Oil Infrastructure & Market Intelligence Terminal" />
-        <meta property="og:description" content="Real-time oil market intelligence, infrastructure monitoring, and geopolitical risk analysis." />
+        <meta property="og:title" content="FundamentalsPlus — Short-term Oil Market Intelligence" />
+        <meta property="og:description" content="Real-time short-term oil market intelligence, infrastructure monitoring, and geopolitical risk analysis." />
         <meta name="twitter:card" content="summary_large_image" />
         <Meta />
         <Links />

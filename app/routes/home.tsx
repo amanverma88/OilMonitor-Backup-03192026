@@ -20,8 +20,8 @@ import type { Route } from "./+types/home";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Oil Terminal — Infrastructure & Market Intelligence" },
-    { name: "description", content: "Real-time oil market intelligence, infrastructure monitoring, and geopolitical risk analysis." },
+    { title: "FundamentalsPlus — Short-term Oil Market Intelligence" },
+    { name: "description", content: "Real-time short-term oil market intelligence, infrastructure monitoring, and geopolitical risk analysis." },
   ];
 }
 
@@ -71,7 +71,7 @@ const STATIC_TICKER = [
 function ScanLine() {
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden opacity-[0.03]">
-      <div className="scan-line absolute inset-x-0 h-[2px] bg-[#d97706]" />
+      <div className="scan-line absolute inset-x-0 h-[2px] bg-[var(--gold)]" />
     </div>
   );
 }
@@ -79,13 +79,13 @@ function ScanLine() {
 function AlertBanner({ visible, message, onDismiss }: { visible: boolean; message: string; onDismiss: () => void }) {
   if (!visible) return null;
   return (
-    <div className="flash-alert bg-[#dc2626]/10 border-y border-[#dc2626]/40 px-4 py-2 flex items-center gap-3">
-      <div className="w-2 h-2 rounded-full bg-[#dc2626] shrink-0 animate-pulse" />
-      <span className="text-[#dc2626] text-[10px] font-bold tracking-widest uppercase shrink-0">
+    <div className="flash-alert bg-[var(--alert-red)]/10 border-y border-[var(--alert-red)]/40 px-4 py-2 flex items-center gap-3">
+      <div className="w-2 h-2 rounded-full bg-[var(--alert-red)] shrink-0 animate-pulse" />
+      <span className="text-[var(--alert-red)] text-[10px] font-bold tracking-widest uppercase shrink-0">
         SUPPLY SHOCK ALERT
       </span>
-      <span className="text-[#e2e8f0] text-[11px] flex-1 truncate">{message}</span>
-      <button onClick={onDismiss} className="text-[#64748b] hover:text-[#e2e8f0] text-xs shrink-0">
+      <span className="text-[var(--foreground)] text-[11px] flex-1 truncate">{message}</span>
+      <button onClick={onDismiss} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs shrink-0">
         DISMISS
       </button>
     </div>
@@ -96,15 +96,15 @@ function DataScroller({ tickerItems }: { tickerItems: string[] }) {
   const all = [...tickerItems, ...STATIC_TICKER];
   const doubled = [...all, ...all];
   return (
-    <div className="h-7 bg-[#0a0a0a] border-t border-[#1e1e1e] overflow-hidden flex items-center">
+    <div className="h-7 bg-[var(--card)] border-t border-[var(--border)] overflow-hidden flex items-center">
       <div className="scroll-ticker flex whitespace-nowrap gap-8 text-[10px] tracking-wider">
         {doubled.map((item, i) => {
           const isNeg = item.includes("-");
           const isPos = item.includes("+");
           return (
             <span key={i} className="flex items-center gap-1.5">
-              <span className="text-[#64748b]">///</span>
-              <span className={isNeg ? "text-[#dc2626]" : isPos ? "text-[#22c55e]" : "text-[#e2e8f0]/70"}>
+              <span className="text-[var(--muted-foreground)]">///</span>
+              <span className={isNeg ? "text-[var(--alert-red)]" : isPos ? "text-[var(--positive)]" : "text-[var(--foreground)]/70"}>
                 {item}
               </span>
             </span>
@@ -115,35 +115,55 @@ function DataScroller({ tickerItems }: { tickerItems: string[] }) {
   );
 }
 
-function Header({ uptime }: { uptime: string }) {
+function Header({ uptime, theme, onToggleTheme }: { uptime: string; theme: "dark" | "light"; onToggleTheme: () => void }) {
   const [clock, setClock] = useState("");
   useEffect(() => {
-    const tick = () => setClock(new Date().toISOString().slice(11, 19) + " UTC");
+    const tick = () => {
+      const now = new Date();
+      const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone.split("/").pop()?.replace(/_/g, " ") ?? "";
+      setClock(`${time} ${tz}`);
+    };
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
 
   return (
-    <div className="flex items-center justify-between px-4 py-2.5 bg-[#0a0a0a] border-b border-[#1e1e1e]">
+    <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--card)] border-b border-[var(--border)]">
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-[#d97706] pulse-gold" />
-          <span className="text-[#d97706] text-sm font-bold tracking-[0.2em]">
-            OIL TERMINAL
+          <div className="w-2 h-2 rounded-full bg-[var(--gold)] pulse-gold" />
+          <span className="text-[var(--gold)] text-sm font-bold tracking-[0.2em]">
+            FUNDAMENTALSPLUS
           </span>
         </div>
-        <span className="hidden sm:inline text-[#64748b] text-[10px] tracking-wider">
-          INFRASTRUCTURE & MARKET INTELLIGENCE
+        <span className="hidden sm:inline text-[var(--muted-foreground)] text-[10px] tracking-wider">
+          SHORT-TERM OIL MARKET INTELLIGENCE
         </span>
       </div>
-      <div className="flex items-center gap-4 text-[10px] text-[#64748b] tracking-wider">
+      <div className="flex items-center gap-4 text-[10px] text-[var(--muted-foreground)] tracking-wider">
         <span className="hidden sm:inline">UPTIME {uptime}</span>
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
           LIVE
         </span>
         <span>{clock}</span>
+        <button
+          onClick={onToggleTheme}
+          className="ml-1 p-1 rounded hover:bg-[var(--accent)] transition-colors"
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {theme === "dark" ? (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          )}
+        </button>
       </div>
     </div>
   );
@@ -151,15 +171,15 @@ function Header({ uptime }: { uptime: string }) {
 
 function LayerSelector({ activeLayer, onLayerChange }: { activeLayer: LayerId; onLayerChange: (l: LayerId) => void }) {
   return (
-    <div className="flex bg-[#050505] border-b border-[#1e1e1e]">
+    <div className="flex bg-[var(--background)] border-b border-[var(--border)]">
       {LAYERS.map((layer) => (
         <button
           key={layer.id}
           onClick={() => onLayerChange(layer.id)}
           className={`flex-1 py-2.5 text-center text-[11px] tracking-[0.2em] uppercase transition-all border-b-2 ${
             activeLayer === layer.id
-              ? "text-[#d97706] border-[#d97706] bg-[#0a0a0a]"
-              : "text-[#64748b] border-transparent hover:text-[#e2e8f0] hover:bg-[#0a0a0a]/30"
+              ? "text-[var(--gold)] border-[var(--gold)] bg-[var(--card)]"
+              : "text-[var(--muted-foreground)] border-transparent hover:text-[var(--foreground)] hover:bg-[var(--card)]/30"
           }`}
         >
           <span className="hidden md:inline">{layer.label}</span>
@@ -172,7 +192,7 @@ function LayerSelector({ activeLayer, onLayerChange }: { activeLayer: LayerId; o
 
 function TabBar({ tabs, activeTab, onTabChange }: { tabs: TabDef[]; activeTab: string; onTabChange: (t: string) => void }) {
   return (
-    <div className="flex border-b border-[#1e1e1e] bg-[#050505] overflow-x-auto no-scrollbar">
+    <div className="flex border-b border-[var(--border)] bg-[var(--background)] overflow-x-auto no-scrollbar">
       {tabs.map((tab, i) => (
         <button
           key={tab.id}
@@ -180,16 +200,16 @@ function TabBar({ tabs, activeTab, onTabChange }: { tabs: TabDef[]; activeTab: s
           className={`
             relative px-3 md:px-4 py-2.5 text-[11px] tracking-[0.15em] whitespace-nowrap transition-all
             ${activeTab === tab.id
-              ? "text-[#d97706] bg-[#0a0a0a]"
-              : "text-[#64748b] hover:text-[#e2e8f0] hover:bg-[#0a0a0a]/50"
+              ? "text-[var(--gold)] bg-[var(--card)]"
+              : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]/50"
             }
           `}
         >
-          <span className="text-[#64748b] mr-1.5 text-[9px]">{String(i + 1).padStart(2, "0")}</span>
+          <span className="text-[var(--muted-foreground)] mr-1.5 text-[9px]">{String(i + 1).padStart(2, "0")}</span>
           <span className="hidden lg:inline">{tab.label}</span>
           <span className="lg:hidden">{tab.shortLabel}</span>
           {activeTab === tab.id && (
-            <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#d97706]" />
+            <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--gold)]" />
           )}
         </button>
       ))}
@@ -201,8 +221,8 @@ function TabLoader() {
   return (
     <div className="flex items-center justify-center h-64">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-6 h-6 border-2 border-[#d97706]/30 border-t-[#d97706] rounded-full animate-spin" />
-        <span className="text-[10px] text-[#64748b] tracking-widest">LOADING SECTOR DATA...</span>
+        <div className="w-6 h-6 border-2 border-[var(--gold)]/30 border-t-[var(--gold)] rounded-full animate-spin" />
+        <span className="text-[10px] text-[var(--muted-foreground)] tracking-widest">LOADING SECTOR DATA...</span>
       </div>
     </div>
   );
@@ -213,6 +233,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("price-summary");
   const [showAlert, setShowAlert] = useState(true);
   const [uptime, setUptime] = useState("00:00:00");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [tickerItems, setTickerItems] = useState<string[]>([
     "WTI $--.- --.-%",
     "BRENT $--.- --.-%",
@@ -264,10 +285,14 @@ export default function Home() {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+
   return (
-    <div className="min-h-screen bg-[#050505] text-[#e2e8f0] flex flex-col">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col">
       <ScanLine />
-      <Header uptime={uptime} />
+      <Header uptime={uptime} theme={theme} onToggleTheme={() => setTheme(t => t === "dark" ? "light" : "dark")} />
       <AlertBanner
         visible={showAlert}
         message="Red Sea corridor — Houthi forces conducted anti-ship missile strikes near Bab el-Mandeb. Multiple tankers rerouting via Cape of Good Hope. +2-3 day transit delays expected."
