@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Deep-Sea Obsidian Theme */
+:root {
+    --background: #050505;
+    --foreground: #e2e8f0;
+    --card: #0a0a0a;
+    --card-foreground: #e2e8f0;
+    --popover: #0a0a0a;
+    --popover-foreground: #e2e8f0;
+    --primary: #d97706;
+    --primary-foreground: #050505;
+    --secondary: #111111;
+    --secondary-foreground: #e2e8f0;
+    --muted: #111111;
+    --muted-foreground: #64748b;
+    --accent: #1a1a1a;
+    --accent-foreground: #e2e8f0;
+    --destructive: #dc2626;
+    --border: #1e1e1e;
+    --input: #1e1e1e;
+    --ring: #d97706;
+    --chart-1: #d97706;
+    --chart-2: #dc2626;
+    --chart-3: #22c55e;
+    --chart-4: #3b82f6;
+    --chart-5: #8b5cf6;
+    --radius: 0.375rem;
+    --gold: #d97706;
+    --alert-red: #dc2626;
+    --positive: #22c55e;
+    --info: #3b82f6;
+}
+
+@theme inline {
+    --font-sans: 'Inter Variable', sans-serif;
+    --font-mono: 'Share Tech Mono', monospace;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-gold: var(--gold);
+    --color-alert-red: var(--alert-red);
+    --color-positive: var(--positive);
+    --color-info: var(--info);
+    --radius-sm: calc(var(--radius) - 2px);
+    --radius-md: var(--radius);
+    --radius-lg: calc(var(--radius) + 2px);
+    --radius-xl: calc(var(--radius) + 6px);
+
+    @keyframes scan-line {
+        0% { transform: translateY(-100%); }
+        100% { transform: translateY(100vh); }
+    }
+
+    @keyframes pulse-gold {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    @keyframes scroll-left {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+
+    @keyframes flash-alert {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    @keyframes fade-in {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply font-mono bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-mono;
+  }
+}
+
+/* Scan line overlay */
+.scan-line {
+  animation: scan-line 8s linear infinite;
+}
+
+/* Pulse animation */
+.pulse-gold {
+  animation: pulse-gold 2s ease-in-out infinite;
+}
+
+/* Scrolling ticker */
+.scroll-ticker {
+  animation: scroll-left 60s linear infinite;
+}
+
+/* Flash alert */
+.flash-alert {
+  animation: flash-alert 1s ease-in-out infinite;
+}
+
+/* Card glow on hover */
+.card-glow {
+  transition: box-shadow 0.3s ease;
+}
+.card-glow:hover {
+  box-shadow: 0 0 20px rgba(217, 119, 6, 0.15);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e1e1e;
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d97706;
+}
+
+/* Tier 1 source highlight */
+.tier-1 {
+  color: #d97706;
+  font-weight: 600;
+}
+
+/* Status indicators */
+.status-operational { color: #22c55e; }
+.status-maintenance { color: #d97706; }
+.status-outage { color: #dc2626; }
+
+/* Fade in animation */
+.fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+/* Leaflet dark tooltip */
+.dark-tooltip {
+  background: rgba(10, 10, 10, 0.92) !important;
+  border: 1px solid #333 !important;
+  color: #e2e8f0 !important;
+  border-radius: 4px !important;
+  padding: 6px 10px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+}
+.dark-tooltip::before {
+  border-top-color: rgba(10, 10, 10, 0.92) !important;
+}
+.leaflet-container {
+  background: #0a0a0a !important;
+  font-family: inherit !important;
+}
+.leaflet-control-zoom a {
+  background: #0a0a0a !important;
+  color: #e2e8f0 !important;
+  border-color: #333 !important;
+}
+.leaflet-control-zoom a:hover {
+  background: #1a1a1a !important;
+  color: #d97706 !important;
+}

@@ -1,0 +1,394 @@
+"use client";
+
+import { useState } from "react";
+
+// --- Types ---
+type Category = "Geopolitics" | "Macro" | "Infrastructure Disruptions" | "Supply Shocks";
+type Region = "GOM" | "ME" | "N. Sea" | "Africa";
+
+interface NewsItem {
+  id: number;
+  time: string;
+  source: string;
+  headline: string;
+  category: Category;
+  region: Region;
+  tier: 1 | 2;
+}
+
+// --- Tier 1 sources ---
+const TIER1_SOURCES = ["Reuters", "Bloomberg", "Platts", "S&P Global"];
+
+function isTier1(source: string): boolean {
+  return TIER1_SOURCES.includes(source);
+}
+
+// --- Category colors for left border ---
+const categoryBorderColor: Record<Category, string> = {
+  Geopolitics: "border-l-[#d97706]",
+  Macro: "border-l-[#3b82f6]",
+  "Infrastructure Disruptions": "border-l-[#dc2626]",
+  "Supply Shocks": "border-l-[#a855f7]",
+};
+
+const categoryBadgeColor: Record<Category, string> = {
+  Geopolitics: "bg-[#d97706]/15 text-[#d97706]",
+  Macro: "bg-[#3b82f6]/15 text-[#3b82f6]",
+  "Infrastructure Disruptions": "bg-[#dc2626]/15 text-[#dc2626]",
+  "Supply Shocks": "bg-[#a855f7]/15 text-[#a855f7]",
+};
+
+const regionBadgeColor = "bg-[#1e1e1e] text-gray-400";
+
+// --- Mock News Data (March 2026, realistic) ---
+const newsData: NewsItem[] = [
+  {
+    id: 1,
+    time: "14:23 UTC",
+    source: "Reuters",
+    headline: "Houthi forces launch anti-ship missile at Maersk tanker in southern Red Sea; vessel diverts to Djibouti",
+    category: "Geopolitics",
+    region: "ME",
+    tier: 1,
+  },
+  {
+    id: 2,
+    time: "14:11 UTC",
+    source: "Bloomberg",
+    headline: "OPEC+ technical committee signals potential 500kb/d output increase for Q2 2026 amid easing compliance concerns",
+    category: "Supply Shocks",
+    region: "ME",
+    tier: 1,
+  },
+  {
+    id: 3,
+    time: "13:58 UTC",
+    source: "Platts",
+    headline: "Shell declares force majeure on Bonny Light loadings following pipeline vandalism in Niger Delta",
+    category: "Infrastructure Disruptions",
+    region: "Africa",
+    tier: 1,
+  },
+  {
+    id: 4,
+    time: "13:42 UTC",
+    source: "S&P Global",
+    headline: "US Fed minutes reveal hawkish bias; markets now pricing 60% chance of June rate hold",
+    category: "Macro",
+    region: "GOM",
+    tier: 1,
+  },
+  {
+    id: 5,
+    time: "13:29 UTC",
+    source: "TankerTrackers",
+    headline: "Iranian crude exports reach 1.8mb/d in February, highest since 2018 sanctions era — satellite data",
+    category: "Supply Shocks",
+    region: "ME",
+    tier: 2,
+  },
+  {
+    id: 6,
+    time: "13:14 UTC",
+    source: "Reuters",
+    headline: "ExxonMobil Guyana Uaru FPSO commissioning delayed to Q4 2026; Stabroek output cap unchanged",
+    category: "Infrastructure Disruptions",
+    region: "GOM",
+    tier: 1,
+  },
+  {
+    id: 7,
+    time: "12:57 UTC",
+    source: "Argus Media",
+    headline: "North Sea Forties pipeline flow reduced 15% after compressor fault at Kinneil terminal",
+    category: "Infrastructure Disruptions",
+    region: "N. Sea",
+    tier: 2,
+  },
+  {
+    id: 8,
+    time: "12:41 UTC",
+    source: "Bloomberg",
+    headline: "China March crude imports surge to 11.4mb/d; Shandong teapot refiners ramp on improved margins",
+    category: "Macro",
+    region: "ME",
+    tier: 1,
+  },
+  {
+    id: 9,
+    time: "12:22 UTC",
+    source: "OilPrice.com",
+    headline: "Venezuela PDVSA resumes Jose terminal loadings after 12-day blackout; Chevron JV cargoes prioritized",
+    category: "Infrastructure Disruptions",
+    region: "GOM",
+    tier: 2,
+  },
+  {
+    id: 10,
+    time: "12:08 UTC",
+    source: "Platts",
+    headline: "Libya NOC chairman warns of imminent eastern port closures if revenue-sharing deal collapses",
+    category: "Geopolitics",
+    region: "Africa",
+    tier: 1,
+  },
+  {
+    id: 11,
+    time: "11:54 UTC",
+    source: "Reuters",
+    headline: "Kurdistan Region KBT pipeline flows still halted; Baghdad-Ankara talks stall over fiscal terms",
+    category: "Geopolitics",
+    region: "ME",
+    tier: 1,
+  },
+  {
+    id: 12,
+    time: "11:38 UTC",
+    source: "Energy Intel",
+    headline: "Saudi Aramco OSP differential for April Arab Light to Asia widens by $0.40/bbl vs Oman/Dubai",
+    category: "Supply Shocks",
+    region: "ME",
+    tier: 2,
+  },
+  {
+    id: 13,
+    time: "11:21 UTC",
+    source: "S&P Global",
+    headline: "ECB Lagarde signals rate cut path unchanged; euro weakens 0.4% supporting dollar-priced crude",
+    category: "Macro",
+    region: "N. Sea",
+    tier: 1,
+  },
+  {
+    id: 14,
+    time: "11:05 UTC",
+    source: "Bloomberg",
+    headline: "GOM tropical disturbance tracking: NHC assigns 30% formation probability; platforms on standby",
+    category: "Infrastructure Disruptions",
+    region: "GOM",
+    tier: 1,
+  },
+  {
+    id: 15,
+    time: "10:48 UTC",
+    source: "Africa Energy",
+    headline: "Nigeria NNPC awards 7 marginal field licenses in onshore Niger Delta; first output expected 2028",
+    category: "Supply Shocks",
+    region: "Africa",
+    tier: 2,
+  },
+  {
+    id: 16,
+    time: "10:32 UTC",
+    source: "Reuters",
+    headline: "US DOE weekly report: crude stocks draw 3.2mb vs 1.8mb expected; Cushing down 1.1mb",
+    category: "Macro",
+    region: "GOM",
+    tier: 1,
+  },
+  {
+    id: 17,
+    time: "10:15 UTC",
+    source: "Vortexa",
+    headline: "Floating storage off Singapore drops to 18-month low; Asian refinery runs at 84% utilization",
+    category: "Supply Shocks",
+    region: "ME",
+    tier: 2,
+  },
+  {
+    id: 18,
+    time: "09:58 UTC",
+    source: "Platts",
+    headline: "Equinor Johan Sverdrup Phase 2 hits plateau at 755kb/d; North Sea Dated Brent strengthens",
+    category: "Infrastructure Disruptions",
+    region: "N. Sea",
+    tier: 1,
+  },
+];
+
+// --- Categories and Regions ---
+const ALL_CATEGORIES: Category[] = [
+  "Geopolitics",
+  "Macro",
+  "Infrastructure Disruptions",
+  "Supply Shocks",
+];
+
+const ALL_REGIONS: Region[] = ["GOM", "ME", "N. Sea", "Africa"];
+
+const regionLabels: Record<Region, string> = {
+  GOM: "Gulf of Mexico",
+  ME: "Middle East",
+  "N. Sea": "North Sea",
+  Africa: "Africa",
+};
+
+// --- Main Component ---
+export default function NewsIntelligence() {
+  const [activeCategories, setActiveCategories] = useState<Set<Category>>(
+    new Set(ALL_CATEGORIES)
+  );
+  const [activeRegions, setActiveRegions] = useState<Set<Region>>(
+    new Set(ALL_REGIONS)
+  );
+
+  function toggleCategory(cat: Category) {
+    setActiveCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(cat)) {
+        next.delete(cat);
+      } else {
+        next.add(cat);
+      }
+      return next;
+    });
+  }
+
+  function toggleRegion(reg: Region) {
+    setActiveRegions((prev) => {
+      const next = new Set(prev);
+      if (next.has(reg)) {
+        next.delete(reg);
+      } else {
+        next.add(reg);
+      }
+      return next;
+    });
+  }
+
+  const filtered = newsData.filter(
+    (n) => activeCategories.has(n.category) && activeRegions.has(n.region)
+  );
+
+  return (
+    <div className="font-mono space-y-4 p-2">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-[#d97706] text-lg tracking-wider uppercase">
+          News &amp; Intelligence
+        </h2>
+        <span className="text-xs text-gray-500">
+          {filtered.length} items
+        </span>
+      </div>
+
+      {/* Category Filters */}
+      <div className="space-y-2">
+        <div className="text-[10px] text-gray-500 uppercase tracking-widest">
+          Categories
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {ALL_CATEGORIES.map((cat) => {
+            const active = activeCategories.has(cat);
+            return (
+              <button
+                key={cat}
+                onClick={() => toggleCategory(cat)}
+                className={`px-3 py-1.5 rounded text-xs border transition-colors ${
+                  active
+                    ? `${categoryBadgeColor[cat]} border-current`
+                    : "bg-[#0a0a0a] text-gray-600 border-[#1e1e1e]"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Region Filters */}
+      <div className="space-y-2">
+        <div className="text-[10px] text-gray-500 uppercase tracking-widest">
+          Regional Filter
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {ALL_REGIONS.map((reg) => {
+            const active = activeRegions.has(reg);
+            return (
+              <button
+                key={reg}
+                onClick={() => toggleRegion(reg)}
+                className={`px-3 py-1.5 rounded text-xs border transition-colors ${
+                  active
+                    ? "bg-[#d97706]/10 text-[#d97706] border-[#d97706]/40"
+                    : "bg-[#0a0a0a] text-gray-600 border-[#1e1e1e]"
+                }`}
+              >
+                {reg}
+                <span className="ml-1 text-[10px] opacity-60">
+                  {regionLabels[reg]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* News Feed */}
+      <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1 scrollbar-thin">
+        {filtered.length === 0 && (
+          <div className="text-center text-gray-600 py-8 text-sm">
+            No items match current filters.
+          </div>
+        )}
+        {filtered.map((item) => (
+          <div
+            key={item.id}
+            className={`bg-[#0a0a0a] border border-[#1e1e1e] ${categoryBorderColor[item.category]} border-l-2 rounded-md p-3 hover:bg-[#0f0f0f] transition-colors`}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                {/* Meta row */}
+                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                  <span className="text-[10px] text-gray-500">
+                    {item.time}
+                  </span>
+                  <span className="text-[10px] text-gray-600">|</span>
+                  <span className="flex items-center gap-1">
+                    {isTier1(item.source) && (
+                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#d97706]" />
+                    )}
+                    <span
+                      className={`text-[11px] font-bold ${
+                        isTier1(item.source)
+                          ? "text-[#d97706]"
+                          : "text-gray-400"
+                      }`}
+                    >
+                      {item.source}
+                    </span>
+                  </span>
+                </div>
+
+                {/* Headline */}
+                <p className="text-sm text-[#e2e8f0] leading-relaxed">
+                  {item.headline}
+                </p>
+
+                {/* Tags */}
+                <div className="flex items-center gap-2 mt-2">
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded ${categoryBadgeColor[item.category]}`}
+                  >
+                    {item.category}
+                  </span>
+                  <span
+                    className={`text-[10px] px-2 py-0.5 rounded ${regionBadgeColor}`}
+                  >
+                    {item.region}
+                  </span>
+                  {isTier1(item.source) && (
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-[#d97706]/10 text-[#d97706]">
+                      TIER 1
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

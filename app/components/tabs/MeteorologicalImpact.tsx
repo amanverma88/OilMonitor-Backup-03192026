@@ -1,0 +1,245 @@
+"use client";
+
+import { useState, useEffect } from "react";
+
+const storms = [
+  {
+    name: "Tropical Storm Alicia",
+    designation: "AL012026",
+    category: "Tropical Storm",
+    categoryNum: 0,
+    position: { lat: 24.3, lon: -89.7 },
+    movement: "NNW at 8 kt",
+    windSpeed: 55,
+    pressure: 998,
+    threat: "Moderate threat to Gulf of Mexico platforms. Shell and BP initiating non-essential personnel evacuation from shelf assets. Watch zone: MC/GC blocks.",
+  },
+  {
+    name: "Cyclone Asani",
+    designation: "BOB012026",
+    category: "Category 1",
+    categoryNum: 1,
+    position: { lat: 15.8, lon: 86.2 },
+    movement: "NW at 12 kt",
+    windSpeed: 75,
+    pressure: 985,
+    threat: "Low direct threat to oil infrastructure. Monitor for disruptions to India east coast refinery logistics and tanker traffic in Bay of Bengal.",
+  },
+  {
+    name: "Ex-TC Gabrielle",
+    designation: "EP032026",
+    category: "Post-Tropical",
+    categoryNum: -1,
+    position: { lat: 32.1, lon: -122.5 },
+    movement: "ENE at 15 kt",
+    windSpeed: 35,
+    pressure: 1005,
+    threat: "Minimal infrastructure risk. Residual swell may affect offshore California platforms. No operational impacts expected.",
+  },
+  {
+    name: "Subtropical Depression Four",
+    designation: "AL042026",
+    category: "Subtropical Depression",
+    categoryNum: 0,
+    position: { lat: 27.6, lon: -78.4 },
+    movement: "N at 5 kt",
+    windSpeed: 30,
+    pressure: 1008,
+    threat: "Low threat. Monitor for potential development if system moves over warm Gulf Stream waters. No current impact on shipping lanes.",
+  },
+];
+
+const climateAnomalies = [
+  { region: "NE USA", currentTemp: 2, normalTemp: 6, unit: "C", hddCdd: "HDD", hddCddValue: 482, demandImpact: "Above-normal heating demand; +120kb/d distillate draw" },
+  { region: "Gulf Coast", currentTemp: 22, normalTemp: 20, unit: "C", hddCdd: "CDD", hddCddValue: 12, demandImpact: "Near-normal; minimal demand impact" },
+  { region: "Northern Europe", currentTemp: 1, normalTemp: 5, unit: "C", hddCdd: "HDD", hddCddValue: 510, demandImpact: "Cold snap driving +180kb/d gas-to-oil switching" },
+  { region: "China East Coast", currentTemp: 14, normalTemp: 12, unit: "C", hddCdd: "HDD", hddCddValue: 195, demandImpact: "Slightly warm; heating demand -40kb/d vs seasonal" },
+  { region: "Japan", currentTemp: 7, normalTemp: 10, unit: "C", hddCdd: "HDD", hddCddValue: 380, demandImpact: "Cold anomaly; LNG demand elevated, refinery runs +2%" },
+  { region: "India", currentTemp: 34, normalTemp: 31, unit: "C", hddCdd: "CDD", hddCddValue: 145, demandImpact: "Early heat wave; diesel gen-set demand +90kb/d" },
+];
+
+const portTerminals = [
+  { name: "Houston Ship Channel", status: "Restricted" as const, reason: "TS Alicia precautionary protocols — inbound vessels only", weather: "Rain, 25kt gusts", waveHeight: 2.4 },
+  { name: "CPC Terminal, Novorossiysk", status: "Open" as const, reason: "", weather: "Overcast, calm", waveHeight: 0.8 },
+  { name: "Ras Tanura", status: "Open" as const, reason: "", weather: "Clear, light winds", waveHeight: 0.5 },
+  { name: "Fujairah", status: "Open" as const, reason: "", weather: "Hazy, 10kt E wind", waveHeight: 0.9 },
+  { name: "Rotterdam Europoort", status: "Open" as const, reason: "", weather: "Overcast, 15kt W wind", waveHeight: 1.2 },
+  { name: "Ningbo-Zhoushan", status: "Restricted" as const, reason: "Dense fog advisory — visibility <500m", weather: "Fog, calm", waveHeight: 0.4 },
+];
+
+const categoryColor = (cat: number) => {
+  if (cat >= 4) return "bg-red-600";
+  if (cat >= 3) return "bg-red-500";
+  if (cat >= 2) return "bg-orange-500";
+  if (cat >= 1) return "bg-yellow-500";
+  if (cat === 0) return "bg-yellow-600";
+  return "bg-gray-500";
+};
+
+const categoryBarWidth = (cat: number) => {
+  if (cat >= 4) return "w-full";
+  if (cat >= 3) return "w-4/5";
+  if (cat >= 2) return "w-3/5";
+  if (cat >= 1) return "w-2/5";
+  if (cat === 0) return "w-1/5";
+  return "w-[10%]";
+};
+
+const portStatusStyle = (status: string) => {
+  switch (status) {
+    case "Open": return "bg-green-900/50 text-green-400 border border-green-700/50";
+    case "Restricted": return "bg-yellow-900/40 text-yellow-400 border border-yellow-700/50";
+    case "Closed": return "bg-red-900/40 text-red-400 border border-red-700/50";
+    default: return "text-gray-400";
+  }
+};
+
+export default function MeteorologicalImpact() {
+  const [now, setNow] = useState(new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="space-y-6 font-mono text-[#e2e8f0]">
+      {/* Storm Tracking */}
+      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#1e1e1e] flex items-center justify-between">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+            Storm Tracking — Active Weather Systems
+          </h2>
+          <span className="text-[10px] text-gray-500">{storms.length} systems tracked</span>
+        </div>
+        <div className="divide-y divide-[#1e1e1e]">
+          {storms.map((storm) => (
+            <div key={storm.designation} className="p-4 hover:bg-[#111] transition-colors">
+              <div className="flex items-start justify-between gap-4 mb-2">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-[#e2e8f0]">{storm.name}</span>
+                    <span className="text-[10px] text-gray-500 bg-[#1e1e1e] px-1.5 py-0.5 rounded">{storm.designation}</span>
+                  </div>
+                  <div className="text-[10px] text-gray-500 mt-0.5">
+                    {storm.position.lat.toFixed(1)}°N, {storm.position.lon > 0 ? storm.position.lon.toFixed(1) + "°E" : Math.abs(storm.position.lon).toFixed(1) + "°W"}
+                    {" — Moving "}{storm.movement}
+                  </div>
+                </div>
+                <div className="text-right flex-shrink-0">
+                  <div className="text-xs font-bold">{storm.category}</div>
+                  <div className="text-[10px] text-gray-400">
+                    {storm.windSpeed} kt / {storm.pressure} mb
+                  </div>
+                </div>
+              </div>
+              {/* Severity bar */}
+              <div className="mb-2">
+                <div className="w-full h-1.5 bg-[#1e1e1e] rounded-full overflow-hidden">
+                  <div className={`h-full rounded-full ${categoryColor(storm.categoryNum)} ${categoryBarWidth(storm.categoryNum)}`} />
+                </div>
+              </div>
+              <div className="text-[10px] text-gray-400 leading-relaxed">
+                <span className="text-gray-500 uppercase font-bold tracking-wider">Threat Assessment: </span>
+                {storm.threat}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+          Source: NHC / JTWC — Positions valid as of 12 Mar 2026 06:00 UTC
+        </div>
+      </div>
+
+      {/* Climate Anomalies */}
+      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#1e1e1e]">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+            Climate Anomalies — Demand Center Temperature Monitor
+          </h2>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-[#1e1e1e] text-gray-500 uppercase tracking-wider">
+                <th className="px-4 py-2 text-left">Region</th>
+                <th className="px-4 py-2 text-right">Current</th>
+                <th className="px-4 py-2 text-right">Normal</th>
+                <th className="px-4 py-2 text-right">Anomaly</th>
+                <th className="px-4 py-2 text-right">HDD/CDD</th>
+                <th className="px-4 py-2 text-left">Demand Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              {climateAnomalies.map((a) => {
+                const anomaly = a.currentTemp - a.normalTemp;
+                const isCold = anomaly < 0;
+                const anomalyColor = isCold ? "text-blue-400" : anomaly > 0 ? "text-red-400" : "text-gray-500";
+                const anomalyBg = isCold ? "bg-blue-950/20" : anomaly > 2 ? "bg-red-950/20" : "";
+
+                return (
+                  <tr key={a.region} className={`border-b border-[#1e1e1e]/50 hover:bg-[#111] transition-colors ${anomalyBg}`}>
+                    <td className="px-4 py-2 font-medium text-[#e2e8f0]">{a.region}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{a.currentTemp}°{a.unit}</td>
+                    <td className="px-4 py-2 text-right tabular-nums text-gray-500">{a.normalTemp}°{a.unit}</td>
+                    <td className={`px-4 py-2 text-right tabular-nums font-bold ${anomalyColor}`}>
+                      {anomaly > 0 ? "+" : ""}{anomaly}°{a.unit}
+                    </td>
+                    <td className="px-4 py-2 text-right">
+                      <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                        a.hddCdd === "HDD" ? "bg-blue-900/40 text-blue-400 border border-blue-800/50" : "bg-red-900/40 text-red-400 border border-red-800/50"
+                      }`}>
+                        {a.hddCdd} {a.hddCddValue}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-gray-400 text-[10px] max-w-[300px]">{a.demandImpact}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+          HDD = Heating Degree Days (cold) | CDD = Cooling Degree Days (warm) — Weekly cumulative vs 10yr baseline
+        </div>
+      </div>
+
+      {/* Port Closures */}
+      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#1e1e1e] flex items-center justify-between">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+            Port & Terminal Status — Export Infrastructure
+          </h2>
+          <span className="text-[10px] text-gray-500">
+            {portTerminals.filter(p => p.status !== "Open").length > 0
+              ? <span className="text-yellow-400">{portTerminals.filter(p => p.status !== "Open").length} terminal(s) restricted/closed</span>
+              : <span className="text-green-400">All terminals operational</span>
+            }
+          </span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#1e1e1e]">
+          {portTerminals.map((port) => (
+            <div key={port.name} className="bg-[#0a0a0a] p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-[#e2e8f0]">{port.name}</span>
+                <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${portStatusStyle(port.status)}`}>
+                  {port.status}
+                </span>
+              </div>
+              {port.reason && (
+                <div className="text-[10px] text-yellow-400/80 mb-1.5">{port.reason}</div>
+              )}
+              <div className="flex items-center gap-4 text-[10px] text-gray-500">
+                <span>{port.weather}</span>
+                <span>Wave: {port.waveHeight}m</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+          Source: Port authorities, NOAA, WMO — Updated every 30 min
+        </div>
+      </div>
+    </div>
+  );
+}
