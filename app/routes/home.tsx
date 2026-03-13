@@ -2,11 +2,17 @@
 
 import { useState, useEffect, lazy, Suspense } from "react";
 
-const PricePositioning = lazy(() => import("../components/tabs/PricePositioning"));
+// Oil Price & Summary
+const OilPriceSummary = lazy(() => import("../components/tabs/OilPriceSummary"));
+// Market Fundamentals
+const SupplyDemand = lazy(() => import("../components/tabs/SupplyDemand"));
+const OPECCommand = lazy(() => import("../components/tabs/OPECCommand"));
+const MacroeconomicIndicators = lazy(() => import("../components/tabs/MacroeconomicIndicators"));
+const MoneyMarketsPositions = lazy(() => import("../components/tabs/MoneyMarketsPositions"));
+// Events
 const NewsIntelligence = lazy(() => import("../components/tabs/NewsIntelligence"));
 const GeoRiskSecurity = lazy(() => import("../components/tabs/GeoRiskSecurity"));
 const PhysicalInfrastructure = lazy(() => import("../components/tabs/PhysicalInfrastructure"));
-const OPECCommand = lazy(() => import("../components/tabs/OPECCommand"));
 const MeteorologicalImpact = lazy(() => import("../components/tabs/MeteorologicalImpact"));
 const TankerFlows = lazy(() => import("../components/tabs/TankerFlows"));
 
@@ -19,17 +25,38 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-const TABS = [
-  { id: "price", label: "PRICE & POSITIONING", shortLabel: "PRICE" },
-  { id: "news", label: "NEWS & INTELLIGENCE", shortLabel: "NEWS" },
-  { id: "georisk", label: "GEO-RISK & SECURITY", shortLabel: "GEO-RISK" },
-  { id: "infra", label: "PHYSICAL INFRASTRUCTURE", shortLabel: "INFRA" },
-  { id: "opec", label: "OPEC+ COMMAND", shortLabel: "OPEC+" },
-  { id: "meteo", label: "METEOROLOGICAL IMPACT", shortLabel: "METEO" },
-  { id: "tanker", label: "TANKER TRADE FLOWS", shortLabel: "TANKER" },
-] as const;
+type LayerId = "summary" | "fundamentals" | "events";
 
-type TabId = (typeof TABS)[number]["id"];
+interface TabDef {
+  id: string;
+  label: string;
+  shortLabel: string;
+}
+
+const LAYERS: { id: LayerId; label: string; shortLabel: string }[] = [
+  { id: "summary", label: "OIL PRICE & SUMMARY", shortLabel: "SUMMARY" },
+  { id: "fundamentals", label: "MARKET FUNDAMENTALS", shortLabel: "FUNDAMENTALS" },
+  { id: "events", label: "EVENTS", shortLabel: "EVENTS" },
+];
+
+const TABS: Record<LayerId, TabDef[]> = {
+  summary: [
+    { id: "price-summary", label: "OIL PRICE & SUMMARY", shortLabel: "SUMMARY" },
+  ],
+  fundamentals: [
+    { id: "supply-demand", label: "MONTHLY SUPPLY-DEMAND", shortLabel: "SUPPLY" },
+    { id: "opec", label: "OPEC+ COMMAND", shortLabel: "OPEC+" },
+    { id: "macro", label: "MACROECONOMIC INDICATORS", shortLabel: "MACRO" },
+    { id: "money-markets", label: "MONEY MARKETS POSITIONS", shortLabel: "POSITIONS" },
+  ],
+  events: [
+    { id: "news", label: "NEWS & INTELLIGENCE", shortLabel: "NEWS" },
+    { id: "georisk", label: "GEO-RISK & SECURITY", shortLabel: "GEO-RISK" },
+    { id: "infra", label: "PHYSICAL INFRASTRUCTURE", shortLabel: "INFRA" },
+    { id: "meteo", label: "METEOROLOGICAL IMPACT", shortLabel: "METEO" },
+    { id: "tanker", label: "TANKER TRADE FLOWS", shortLabel: "TANKER" },
+  ],
+};
 
 const STATIC_TICKER = [
   "OPEC+ COMPLIANCE 97.2%",
@@ -122,10 +149,31 @@ function Header({ uptime }: { uptime: string }) {
   );
 }
 
-function TabBar({ activeTab, onTabChange }: { activeTab: TabId; onTabChange: (t: TabId) => void }) {
+function LayerSelector({ activeLayer, onLayerChange }: { activeLayer: LayerId; onLayerChange: (l: LayerId) => void }) {
+  return (
+    <div className="flex bg-[#050505] border-b border-[#1e1e1e]">
+      {LAYERS.map((layer) => (
+        <button
+          key={layer.id}
+          onClick={() => onLayerChange(layer.id)}
+          className={`flex-1 py-2.5 text-center text-[11px] tracking-[0.2em] uppercase transition-all border-b-2 ${
+            activeLayer === layer.id
+              ? "text-[#d97706] border-[#d97706] bg-[#0a0a0a]"
+              : "text-[#64748b] border-transparent hover:text-[#e2e8f0] hover:bg-[#0a0a0a]/30"
+          }`}
+        >
+          <span className="hidden md:inline">{layer.label}</span>
+          <span className="md:hidden">{layer.shortLabel}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TabBar({ tabs, activeTab, onTabChange }: { tabs: TabDef[]; activeTab: string; onTabChange: (t: string) => void }) {
   return (
     <div className="flex border-b border-[#1e1e1e] bg-[#050505] overflow-x-auto no-scrollbar">
-      {TABS.map((tab, i) => (
+      {tabs.map((tab, i) => (
         <button
           key={tab.id}
           onClick={() => onTabChange(tab.id)}
@@ -161,7 +209,8 @@ function TabLoader() {
 }
 
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<TabId>("price");
+  const [activeLayer, setActiveLayer] = useState<LayerId>("summary");
+  const [activeTab, setActiveTab] = useState("price-summary");
   const [showAlert, setShowAlert] = useState(true);
   const [uptime, setUptime] = useState("00:00:00");
   const [tickerItems, setTickerItems] = useState<string[]>([
@@ -224,15 +273,19 @@ export default function Home() {
         message="Red Sea corridor — Houthi forces conducted anti-ship missile strikes near Bab el-Mandeb. Multiple tankers rerouting via Cape of Good Hope. +2-3 day transit delays expected."
         onDismiss={() => setShowAlert(false)}
       />
-      <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
+      <LayerSelector activeLayer={activeLayer} onLayerChange={(layer) => { setActiveLayer(layer); setActiveTab(TABS[layer][0].id); }} />
+      <TabBar tabs={TABS[activeLayer]} activeTab={activeTab} onTabChange={setActiveTab} />
 
       <div className="flex-1 overflow-y-auto p-3 md:p-4">
         <Suspense fallback={<TabLoader />}>
-          {activeTab === "price" && <PricePositioning />}
+          {activeTab === "price-summary" && <OilPriceSummary />}
+          {activeTab === "supply-demand" && <SupplyDemand />}
+          {activeTab === "opec" && <OPECCommand />}
+          {activeTab === "macro" && <MacroeconomicIndicators />}
+          {activeTab === "money-markets" && <MoneyMarketsPositions />}
           {activeTab === "news" && <NewsIntelligence />}
           {activeTab === "georisk" && <GeoRiskSecurity />}
           {activeTab === "infra" && <PhysicalInfrastructure />}
-          {activeTab === "opec" && <OPECCommand />}
           {activeTab === "meteo" && <MeteorologicalImpact />}
           {activeTab === "tanker" && <TankerFlows />}
         </Suspense>

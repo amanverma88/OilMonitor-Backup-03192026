@@ -6,6 +6,8 @@ import { useState } from "react";
 type Category = "Geopolitics" | "Macro" | "Infrastructure Disruptions" | "Supply Shocks";
 type Region = "GOM" | "ME" | "N. Sea" | "Africa";
 
+type Signal = "bullish" | "bearish" | "neutral";
+
 interface NewsItem {
   id: number;
   time: string;
@@ -14,6 +16,7 @@ interface NewsItem {
   category: Category;
   region: Region;
   tier: 1 | 2;
+  signal: Signal;
 }
 
 // --- Tier 1 sources ---
@@ -50,6 +53,7 @@ const newsData: NewsItem[] = [
     category: "Geopolitics",
     region: "ME",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 2,
@@ -59,6 +63,7 @@ const newsData: NewsItem[] = [
     category: "Supply Shocks",
     region: "ME",
     tier: 1,
+    signal: "bearish",
   },
   {
     id: 3,
@@ -68,6 +73,7 @@ const newsData: NewsItem[] = [
     category: "Infrastructure Disruptions",
     region: "Africa",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 4,
@@ -77,6 +83,7 @@ const newsData: NewsItem[] = [
     category: "Macro",
     region: "GOM",
     tier: 1,
+    signal: "bearish",
   },
   {
     id: 5,
@@ -86,6 +93,7 @@ const newsData: NewsItem[] = [
     category: "Supply Shocks",
     region: "ME",
     tier: 2,
+    signal: "bearish",
   },
   {
     id: 6,
@@ -95,6 +103,7 @@ const newsData: NewsItem[] = [
     category: "Infrastructure Disruptions",
     region: "GOM",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 7,
@@ -104,6 +113,7 @@ const newsData: NewsItem[] = [
     category: "Infrastructure Disruptions",
     region: "N. Sea",
     tier: 2,
+    signal: "bullish",
   },
   {
     id: 8,
@@ -113,6 +123,7 @@ const newsData: NewsItem[] = [
     category: "Macro",
     region: "ME",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 9,
@@ -122,6 +133,7 @@ const newsData: NewsItem[] = [
     category: "Infrastructure Disruptions",
     region: "GOM",
     tier: 2,
+    signal: "bearish",
   },
   {
     id: 10,
@@ -131,6 +143,7 @@ const newsData: NewsItem[] = [
     category: "Geopolitics",
     region: "Africa",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 11,
@@ -140,6 +153,7 @@ const newsData: NewsItem[] = [
     category: "Geopolitics",
     region: "ME",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 12,
@@ -149,6 +163,7 @@ const newsData: NewsItem[] = [
     category: "Supply Shocks",
     region: "ME",
     tier: 2,
+    signal: "bullish",
   },
   {
     id: 13,
@@ -158,6 +173,7 @@ const newsData: NewsItem[] = [
     category: "Macro",
     region: "N. Sea",
     tier: 1,
+    signal: "neutral",
   },
   {
     id: 14,
@@ -167,6 +183,7 @@ const newsData: NewsItem[] = [
     category: "Infrastructure Disruptions",
     region: "GOM",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 15,
@@ -176,6 +193,7 @@ const newsData: NewsItem[] = [
     category: "Supply Shocks",
     region: "Africa",
     tier: 2,
+    signal: "neutral",
   },
   {
     id: 16,
@@ -185,6 +203,7 @@ const newsData: NewsItem[] = [
     category: "Macro",
     region: "GOM",
     tier: 1,
+    signal: "bullish",
   },
   {
     id: 17,
@@ -194,6 +213,7 @@ const newsData: NewsItem[] = [
     category: "Supply Shocks",
     region: "ME",
     tier: 2,
+    signal: "bullish",
   },
   {
     id: 18,
@@ -203,6 +223,7 @@ const newsData: NewsItem[] = [
     category: "Infrastructure Disruptions",
     region: "N. Sea",
     tier: 1,
+    signal: "neutral",
   },
 ];
 
@@ -383,6 +404,15 @@ export default function NewsIntelligence() {
                       TIER 1
                     </span>
                   )}
+                  <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded ${
+                    item.signal === "bullish"
+                      ? "bg-green-900/40 text-green-400 border border-green-700/50"
+                      : item.signal === "bearish"
+                      ? "bg-red-900/40 text-red-400 border border-red-700/50"
+                      : "bg-gray-800 text-gray-400 border border-gray-700/50"
+                  }`}>
+                    {item.signal === "bullish" ? "BULL" : item.signal === "bearish" ? "BEAR" : "NTRL"}
+                  </span>
                 </div>
               </div>
             </div>

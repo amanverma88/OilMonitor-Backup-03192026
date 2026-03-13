@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+
+type StormRegion = "Atlantic" | "Pacific" | "Indian Ocean" | "Mediterranean";
+type OilPriceImpact = "high" | "moderate" | "low" | "negligible";
+
+const ALL_STORM_REGIONS: StormRegion[] = ["Atlantic", "Pacific", "Indian Ocean", "Mediterranean"];
 
 const storms = [
   {
@@ -13,6 +18,8 @@ const storms = [
     windSpeed: 55,
     pressure: 998,
     threat: "Moderate threat to Gulf of Mexico platforms. Shell and BP initiating non-essential personnel evacuation from shelf assets. Watch zone: MC/GC blocks.",
+    region: "Atlantic" as StormRegion,
+    oilPriceImpact: "high" as OilPriceImpact,
   },
   {
     name: "Cyclone Asani",
@@ -24,6 +31,8 @@ const storms = [
     windSpeed: 75,
     pressure: 985,
     threat: "Low direct threat to oil infrastructure. Monitor for disruptions to India east coast refinery logistics and tanker traffic in Bay of Bengal.",
+    region: "Indian Ocean" as StormRegion,
+    oilPriceImpact: "low" as OilPriceImpact,
   },
   {
     name: "Ex-TC Gabrielle",
@@ -35,6 +44,8 @@ const storms = [
     windSpeed: 35,
     pressure: 1005,
     threat: "Minimal infrastructure risk. Residual swell may affect offshore California platforms. No operational impacts expected.",
+    region: "Pacific" as StormRegion,
+    oilPriceImpact: "negligible" as OilPriceImpact,
   },
   {
     name: "Subtropical Depression Four",
@@ -46,6 +57,8 @@ const storms = [
     windSpeed: 30,
     pressure: 1008,
     threat: "Low threat. Monitor for potential development if system moves over warm Gulf Stream waters. No current impact on shipping lanes.",
+    region: "Atlantic" as StormRegion,
+    oilPriceImpact: "low" as OilPriceImpact,
   },
 ];
 
@@ -85,6 +98,28 @@ const categoryBarWidth = (cat: number) => {
   return "w-[10%]";
 };
 
+const categoryColorHex = (cat: number): string => {
+  if (cat >= 4) return "#dc2626";
+  if (cat >= 3) return "#ef4444";
+  if (cat >= 2) return "#f97316";
+  if (cat >= 1) return "#eab308";
+  if (cat === 0) return "#ca8a04";
+  return "#6b7280";
+};
+
+const oilPriceImpactBadge = (impact: OilPriceImpact) => {
+  switch (impact) {
+    case "high":
+      return <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-900/40 text-red-400 border border-red-700/50">HIGH IMPACT</span>;
+    case "moderate":
+      return <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-900/40 text-orange-400 border border-orange-700/50">MOD IMPACT</span>;
+    case "low":
+      return <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-yellow-900/40 text-yellow-400 border border-yellow-700/50">LOW IMPACT</span>;
+    case "negligible":
+      return <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-gray-500 border border-gray-700/50">NEGLIGIBLE</span>;
+  }
+};
+
 const portStatusStyle = (status: string) => {
   switch (status) {
     case "Open": return "bg-green-900/50 text-green-400 border border-green-700/50";
@@ -96,11 +131,83 @@ const portStatusStyle = (status: string) => {
 
 export default function MeteorologicalImpact() {
   const [now, setNow] = useState(new Date());
+  const [activeRegions, setActiveRegions] = useState<Set<StormRegion>>(
+    new Set(ALL_STORM_REGIONS)
+  );
+  const [L, setL] = useState<any>(null);
+  const [mounted, setMounted] = useState(false);
+  const mapRef = useRef<any>(null);
 
   useEffect(() => {
     const interval = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const leaflet = await import("leaflet");
+      if (!cancelled) {
+        setL(leaflet.default || leaflet);
+        setMounted(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!L || !mounted) return;
+    const container = document.getElementById("storm-map");
+    if (!container || mapRef.current) return;
+
+    const map = L.map(container, {
+      center: [20, -30],
+      zoom: 2,
+      zoomControl: true,
+      attributionControl: false,
+    });
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 19,
+    }).addTo(map);
+
+    storms.forEach((storm) => {
+      const color = categoryColorHex(storm.categoryNum);
+      const radius = storm.categoryNum >= 3 ? 12 : storm.categoryNum >= 1 ? 10 : 8;
+      L.circleMarker([storm.position.lat, storm.position.lon], {
+        radius,
+        color,
+        fillColor: color,
+        fillOpacity: 0.6,
+        weight: 2,
+      })
+        .addTo(map)
+        .bindPopup(
+          `<div style="font-family:monospace;font-size:12px;"><strong>${storm.name}</strong><br/>${storm.category}</div>`
+        );
+    });
+
+    mapRef.current = map;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, [L, mounted]);
+
+  function toggleRegion(reg: StormRegion) {
+    setActiveRegions((prev) => {
+      const next = new Set(prev);
+      if (next.has(reg)) {
+        if (next.size > 1) next.delete(reg);
+      } else {
+        next.add(reg);
+      }
+      return next;
+    });
+  }
+
+  const filteredStorms = storms.filter((s) => activeRegions.has(s.region));
 
   return (
     <div className="space-y-6 font-mono text-[#e2e8f0]">
@@ -112,8 +219,36 @@ export default function MeteorologicalImpact() {
           </h2>
           <span className="text-[10px] text-gray-500">{storms.length} systems tracked</span>
         </div>
+
+        {/* Storm Map */}
+        <div className="border-b border-[#1e1e1e]">
+          <div id="storm-map" style={{ height: 280, width: "100%" }} />
+        </div>
+
+        {/* Region Filter Toggles */}
+        <div className="px-4 py-3 border-b border-[#1e1e1e]">
+          <div className="flex flex-wrap gap-2">
+            {ALL_STORM_REGIONS.map((reg) => {
+              const active = activeRegions.has(reg);
+              return (
+                <button
+                  key={reg}
+                  onClick={() => toggleRegion(reg)}
+                  className={`px-3 py-1.5 rounded text-xs border transition-colors ${
+                    active
+                      ? "bg-[#d97706]/10 text-[#d97706] border-[#d97706]/40"
+                      : "bg-[#0a0a0a] text-gray-600 border-[#1e1e1e]"
+                  }`}
+                >
+                  {reg}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="divide-y divide-[#1e1e1e]">
-          {storms.map((storm) => (
+          {filteredStorms.map((storm) => (
             <div key={storm.designation} className="p-4 hover:bg-[#111] transition-colors">
               <div className="flex items-start justify-between gap-4 mb-2">
                 <div>
@@ -127,7 +262,10 @@ export default function MeteorologicalImpact() {
                   </div>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <div className="text-xs font-bold">{storm.category}</div>
+                  <div className="flex items-center gap-2 justify-end">
+                    <span className="text-xs font-bold">{storm.category}</span>
+                    {oilPriceImpactBadge(storm.oilPriceImpact)}
+                  </div>
                   <div className="text-[10px] text-gray-400">
                     {storm.windSpeed} kt / {storm.pressure} mb
                   </div>
