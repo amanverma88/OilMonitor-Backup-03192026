@@ -38,17 +38,22 @@ interface PricesResponse {
 
 const TICKERS_ORDER = ["CL", "CO", "RB", "HO", "DXY", "TNX"] as const;
 
-const EVENTS: {
+interface EventItem {
   x: number;
   label: string;
+  shortLabel: string;
   bullish: boolean;
-}[] = [
-  { x: 3, label: "Houthi missile strike", bullish: true },
-  { x: 8, label: "OPEC+ output hike signal", bullish: false },
-  { x: 12, label: "Shell Niger Delta force majeure", bullish: true },
-  { x: 17, label: "Fed hawkish minutes", bullish: false },
-  { x: 22, label: "DOE crude stock draw -3.2mb", bullish: true },
-  { x: 26, label: "TS Alicia GOM threat", bullish: true },
+  source: string;
+  url: string;
+}
+
+const EVENTS: EventItem[] = [
+  { x: 3, label: "Houthi missile strike", shortLabel: "Houthi strike", bullish: true, source: "Reuters", url: "https://www.reuters.com/world/middle-east/" },
+  { x: 8, label: "OPEC+ output hike signal", shortLabel: "OPEC+ hike", bullish: false, source: "Bloomberg", url: "https://www.bloomberg.com/energy" },
+  { x: 12, label: "Shell Niger Delta force majeure", shortLabel: "Shell FM", bullish: true, source: "S&P Global", url: "https://www.spglobal.com/commodityinsights/" },
+  { x: 17, label: "Fed hawkish minutes", shortLabel: "Fed hawkish", bullish: false, source: "CNBC", url: "https://www.cnbc.com/federal-reserve/" },
+  { x: 22, label: "DOE crude stock draw -3.2mb", shortLabel: "DOE draw", bullish: true, source: "EIA", url: "https://www.eia.gov/petroleum/supply/weekly/" },
+  { x: 26, label: "TS Alicia GOM threat", shortLabel: "TS Alicia", bullish: true, source: "NHC", url: "https://www.nhc.noaa.gov/" },
 ];
 
 interface SignalCard {
@@ -298,8 +303,8 @@ export default function OilPriceSummary() {
 
         <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-4">
           {trendData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={300}>
-              <ComposedChart data={trendData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+            <ResponsiveContainer width="100%" height={340}>
+              <ComposedChart data={trendData} margin={{ top: 30, right: 20, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="wtiGold" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#d97706" stopOpacity={0.2} />
@@ -331,7 +336,7 @@ export default function OilPriceSummary() {
                   fill="url(#wtiGold)"
                   isAnimationActive={false}
                 />
-                {EVENTS.map((evt) => (
+                {EVENTS.map((evt, i) => (
                   <ReferenceLine
                     key={evt.x}
                     x={trendData[evt.x]?.label ?? evt.x}
@@ -339,10 +344,11 @@ export default function OilPriceSummary() {
                     strokeDasharray="4 4"
                     strokeWidth={1}
                     label={{
-                      value: evt.label,
+                      value: `${i + 1}`,
                       position: "top",
                       fill: evt.bullish ? "#22c55e" : "#dc2626",
-                      fontSize: 9,
+                      fontSize: 10,
+                      fontWeight: 700,
                     }}
                   />
                 ))}
@@ -354,16 +360,47 @@ export default function OilPriceSummary() {
             </div>
           )}
 
-          {/* Legend */}
-          <div className="flex items-center gap-6 mt-4 text-xs text-gray-400">
-            <span className="flex items-center gap-2">
-              <span className="w-4 border-t-2 border-dashed border-[#22c55e]" />
-              Bullish event
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="w-4 border-t-2 border-dashed border-[#dc2626]" />
-              Bearish event
-            </span>
+          {/* Event Legend with Source Links */}
+          <div className="mt-4 space-y-2">
+            <div className="flex items-center gap-6 text-xs text-gray-400 mb-2">
+              <span className="flex items-center gap-2">
+                <span className="w-4 border-t-2 border-dashed border-[#22c55e]" />
+                Bullish event
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="w-4 border-t-2 border-dashed border-[#dc2626]" />
+                Bearish event
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {EVENTS.map((evt, i) => (
+                <a
+                  key={evt.x}
+                  href={evt.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2 p-2 rounded border border-[#1e1e1e] bg-[#050505] hover:bg-[#111] transition-colors group"
+                >
+                  <span
+                    className={`shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                      evt.bullish
+                        ? "bg-[#22c55e]/20 text-[#22c55e]"
+                        : "bg-[#dc2626]/20 text-[#dc2626]"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <span className="text-[11px] text-[#e2e8f0] leading-tight group-hover:text-[#d97706] transition-colors">
+                      {evt.label}
+                    </span>
+                    <span className="text-[10px] text-gray-500 tracking-wider uppercase">
+                      {evt.source} ↗
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </section>
