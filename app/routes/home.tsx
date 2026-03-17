@@ -12,9 +12,7 @@ const MacroeconomicIndicators = lazy(() => import("../components/tabs/Macroecono
 const MoneyMarketsPositions = lazy(() => import("../components/tabs/MoneyMarketsPositions"));
 // Events
 const NewsIntelligence = lazy(() => import("../components/tabs/NewsIntelligence"));
-const GeoRiskSecurity = lazy(() => import("../components/tabs/GeoRiskSecurity"));
 const PhysicalInfrastructure = lazy(() => import("../components/tabs/PhysicalInfrastructure"));
-const MeteorologicalImpact = lazy(() => import("../components/tabs/MeteorologicalImpact"));
 const TankerFlows = lazy(() => import("../components/tabs/TankerFlows"));
 
 import type { Route } from "./+types/home";
@@ -53,9 +51,7 @@ const TABS: Record<LayerId, TabDef[]> = {
   events: [
     { id: "opec", label: "OPEC+ COMMAND", shortLabel: "OPEC+" },
     { id: "news", label: "NEWS & INTELLIGENCE", shortLabel: "NEWS" },
-    { id: "georisk", label: "GEO-RISK & SECURITY", shortLabel: "GEO-RISK" },
     { id: "infra", label: "PHYSICAL INFRASTRUCTURE", shortLabel: "INFRA" },
-    { id: "meteo", label: "METEOROLOGICAL IMPACT", shortLabel: "METEO" },
     { id: "tanker", label: "TANKER TRADE FLOWS", shortLabel: "TANKER" },
   ],
 };
@@ -312,9 +308,7 @@ export default function Home() {
           {activeTab === "macro" && <MacroeconomicIndicators />}
           {activeTab === "money-markets" && <MoneyMarketsPositions />}
           {activeTab === "news" && <NewsIntelligence />}
-          {activeTab === "georisk" && <GeoRiskSecurity />}
           {activeTab === "infra" && <PhysicalInfrastructure />}
-          {activeTab === "meteo" && <MeteorologicalImpact />}
           {activeTab === "tanker" && <TankerFlows />}
         </Suspense>
       </div>
