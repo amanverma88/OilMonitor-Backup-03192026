@@ -2,8 +2,9 @@
 
 import { useState, useEffect, lazy, Suspense } from "react";
 
-// Oil Price & Summary
+// Oil Price Analysis
 const OilPriceSummary = lazy(() => import("../components/tabs/OilPriceSummary"));
+const MarketSignals = lazy(() => import("../components/tabs/MarketSignals"));
 // Market Fundamentals
 const SupplyDemand = lazy(() => import("../components/tabs/SupplyDemand"));
 const OPECCommand = lazy(() => import("../components/tabs/OPECCommand"));
@@ -34,14 +35,15 @@ interface TabDef {
 }
 
 const LAYERS: { id: LayerId; label: string; shortLabel: string }[] = [
-  { id: "summary", label: "OIL PRICE & SUMMARY", shortLabel: "SUMMARY" },
+  { id: "summary", label: "OIL PRICE ANALYSIS", shortLabel: "ANALYSIS" },
   { id: "fundamentals", label: "MARKET FUNDAMENTALS", shortLabel: "FUNDAMENTALS" },
   { id: "events", label: "EVENTS", shortLabel: "EVENTS" },
 ];
 
 const TABS: Record<LayerId, TabDef[]> = {
   summary: [
-    { id: "price-summary", label: "OIL PRICE & SUMMARY", shortLabel: "SUMMARY" },
+    { id: "price-monitor", label: "PRICE MONITOR", shortLabel: "PRICES" },
+    { id: "market-signals", label: "MARKET SIGNALS", shortLabel: "SIGNALS" },
   ],
   fundamentals: [
     { id: "supply-demand", label: "MONTHLY SUPPLY-DEMAND", shortLabel: "SUPPLY" },
@@ -230,7 +232,7 @@ function TabLoader() {
 
 export default function Home() {
   const [activeLayer, setActiveLayer] = useState<LayerId>("summary");
-  const [activeTab, setActiveTab] = useState("price-summary");
+  const [activeTab, setActiveTab] = useState("price-monitor");
   const [showAlert, setShowAlert] = useState(true);
   const [uptime, setUptime] = useState("00:00:00");
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -303,7 +305,8 @@ export default function Home() {
 
       <div className="flex-1 overflow-y-auto p-3 md:p-4">
         <Suspense fallback={<TabLoader />}>
-          {activeTab === "price-summary" && <OilPriceSummary />}
+          {activeTab === "price-monitor" && <OilPriceSummary />}
+          {activeTab === "market-signals" && <MarketSignals />}
           {activeTab === "supply-demand" && <SupplyDemand />}
           {activeTab === "opec" && <OPECCommand />}
           {activeTab === "macro" && <MacroeconomicIndicators />}
