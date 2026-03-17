@@ -542,68 +542,133 @@ export default function NewsIntelligence() {
         <span className="text-xs text-[var(--muted-foreground)]">{filtered.length} events active</span>
       </div>
 
-      {/* ============================================================ */}
-      {/*  Section A — Interactive Event Map                           */}
-      {/* ============================================================ */}
-      <section>
-        {/* Category Layer Toggles */}
-        <div className="flex flex-wrap gap-2 mb-3">
-          {catCounts.map(({ cat, count }) => {
-            const active = activeCategories.has(cat);
-            return (
-              <button
-                key={cat}
-                onClick={() => toggleCategory(cat)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs border transition-all ${
-                  active
-                    ? `${CATEGORY_BADGE[cat]} border-current`
-                    : "bg-[var(--card)] text-gray-600 border-[var(--border)] opacity-50"
-                }`}
-              >
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: active ? CATEGORY_COLOR[cat] : "#555" }} />
-                {cat}
-                <span className="text-[10px] opacity-70">({count})</span>
-              </button>
-            );
-          })}
+      {/* Filters */}
+      <div className="flex flex-wrap gap-2">
+        {catCounts.map(({ cat, count }) => {
+          const active = activeCategories.has(cat);
+          return (
+            <button
+              key={cat}
+              onClick={() => toggleCategory(cat)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs border transition-all ${
+                active
+                  ? `${CATEGORY_BADGE[cat]} border-current`
+                  : "bg-[var(--card)] text-gray-600 border-[var(--border)] opacity-50"
+              }`}
+            >
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: active ? CATEGORY_COLOR[cat] : "#555" }} />
+              {cat}
+              <span className="text-[10px] opacity-70">({count})</span>
+            </button>
+          );
+        })}
+        <span className="text-[var(--border)] mx-1">|</span>
+        {ALL_REGIONS.map((reg) => {
+          const active = activeRegions.has(reg);
+          return (
+            <button
+              key={reg}
+              onClick={() => toggleRegion(reg)}
+              className={`px-2 py-1.5 rounded text-[10px] border transition-colors ${
+                active
+                  ? "bg-[var(--gold)]/10 text-[var(--gold)] border-[var(--gold)]/40"
+                  : "bg-[var(--card)] text-gray-600 border-[var(--border)] opacity-50"
+              }`}
+            >
+              {reg}
+            </button>
+          );
+        })}
+      </div>
 
-          {/* Region filters */}
-          <span className="text-[var(--border)] mx-1">|</span>
-          {ALL_REGIONS.map((reg) => {
-            const active = activeRegions.has(reg);
-            return (
-              <button
-                key={reg}
-                onClick={() => toggleRegion(reg)}
-                className={`px-2 py-1.5 rounded text-[10px] border transition-colors ${
-                  active
-                    ? "bg-[var(--gold)]/10 text-[var(--gold)] border-[var(--gold)]/40"
-                    : "bg-[var(--card)] text-gray-600 border-[var(--border)] opacity-50"
-                }`}
-              >
-                {reg}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Map */}
-        <div className="rounded-lg overflow-hidden border border-[var(--border)]">
-          {!mounted ? (
-            <div className="h-[380px] bg-[var(--card)] flex items-center justify-center">
-              <div className="flex flex-col items-center gap-2">
-                <div className="w-5 h-5 border-2 border-[var(--gold)]/30 border-t-[var(--gold)] rounded-full animate-spin" />
-                <span className="text-[10px] text-[var(--muted-foreground)] tracking-widest">LOADING MAP...</span>
+      {/* ============================================================ */}
+      {/*  Feed (left) + Map (right) — side by side                    */}
+      {/* ============================================================ */}
+      <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4">
+        {/* Event Feed — Left Panel */}
+        <div>
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-3">
+            Event Feed
+          </h2>
+          <div ref={feedRef} className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+            {filtered.length === 0 && (
+              <div className="text-center text-[var(--muted-foreground)] py-8 text-sm">
+                No events match current filters.
               </div>
-            </div>
-          ) : (
-            <div ref={mapContainerRef} style={{ height: 380, width: "100%" }} />
-          )}
+            )}
+            {filtered.map((ev) => (
+              <div
+                key={ev.id}
+                id={`event-${ev.id}`}
+                onClick={() => handleEventClick(ev)}
+                className={`bg-[var(--card)] border rounded-lg p-2.5 cursor-pointer transition-all ${
+                  selectedEventId === ev.id
+                    ? "border-[var(--gold)] ring-1 ring-[var(--gold)]/30"
+                    : "border-[var(--border)] hover:border-[var(--border)]/80"
+                }`}
+                style={{ borderLeftWidth: 3, borderLeftColor: CATEGORY_COLOR[ev.category] }}
+              >
+                {/* Badges row */}
+                <div className="flex items-center gap-1.5 mb-1 flex-wrap">
+                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold tracking-wider ${CATEGORY_BADGE[ev.category]}`}>
+                    {ev.category === "Infrastructure Disruption" ? "INFRA" : ev.category.toUpperCase()}
+                  </span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--border)] text-[var(--muted-foreground)]">
+                    {ev.region}
+                  </span>
+                  <SignalBadge signal={ev.signal} />
+                </div>
+
+                {/* Headline */}
+                <p className="text-xs text-[var(--foreground)] leading-relaxed mb-1.5">{ev.headline}</p>
+
+                {/* Source + time */}
+                <div className="text-[9px] text-[var(--muted-foreground)] mb-1.5">
+                  {ev.source} · {ev.time}
+                </div>
+
+                {/* Supply / Demand implications */}
+                <div className="flex flex-wrap gap-1.5">
+                  <ImpactBadge
+                    label={ev.supplyImpact.segment.toUpperCase()}
+                    level={ev.supplyImpact.level}
+                    quant={ev.supplyImpact.quantification}
+                    dur={ev.supplyImpact.duration}
+                  />
+                  <ImpactBadge
+                    label="DEMAND"
+                    level={ev.demandImpact.level}
+                    quant={ev.demandImpact.quantification}
+                    dur={ev.demandImpact.duration}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-      </section>
+
+        {/* Map — Right Panel */}
+        <div>
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-3">
+            Event Map
+          </h2>
+          <div className="rounded-lg overflow-hidden border border-[var(--border)]">
+            {!mounted ? (
+              <div className="h-[420px] bg-[var(--card)] flex items-center justify-center">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="w-5 h-5 border-2 border-[var(--gold)]/30 border-t-[var(--gold)] rounded-full animate-spin" />
+                  <span className="text-[10px] text-[var(--muted-foreground)] tracking-widest">LOADING MAP...</span>
+                </div>
+              </div>
+            ) : (
+              <div ref={mapContainerRef} style={{ height: 420, width: "100%" }} />
+            )}
+          </div>
+        </div>
+      </div>
 
       {/* ============================================================ */}
-      {/*  Section B — Impact Matrix Heatmap                           */}
+      {/*  Impact Matrix — Below feed + map                            */}
       {/* ============================================================ */}
       <section>
         <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-3">
@@ -613,68 +678,6 @@ export default function NewsIntelligence() {
           const ev = EVENTS.find(e => e.id === id);
           if (ev) handleEventClick(ev);
         }} />
-      </section>
-
-      {/* ============================================================ */}
-      {/*  Section C — Events Feed                                     */}
-      {/* ============================================================ */}
-      <section>
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-3">
-          Event Feed
-        </h2>
-        <div ref={feedRef} className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-          {filtered.length === 0 && (
-            <div className="text-center text-[var(--muted-foreground)] py-8 text-sm">
-              No events match current filters.
-            </div>
-          )}
-          {filtered.map((ev) => (
-            <div
-              key={ev.id}
-              id={`event-${ev.id}`}
-              onClick={() => handleEventClick(ev)}
-              className={`bg-[var(--card)] border rounded-lg p-3 cursor-pointer transition-all ${
-                selectedEventId === ev.id
-                  ? "border-[var(--gold)] ring-1 ring-[var(--gold)]/30"
-                  : "border-[var(--border)] hover:border-[var(--border)]/80"
-              }`}
-              style={{ borderLeftWidth: 3, borderLeftColor: CATEGORY_COLOR[ev.category] }}
-            >
-              {/* Top row: badges + time */}
-              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                <span className={`text-[10px] px-2 py-0.5 rounded font-bold tracking-wider ${CATEGORY_BADGE[ev.category]}`}>
-                  {ev.category.toUpperCase()}
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--border)] text-[var(--muted-foreground)]">
-                  {ev.region}
-                </span>
-                <SignalBadge signal={ev.signal} />
-                <span className="ml-auto text-[10px] text-[var(--muted-foreground)]">
-                  {ev.source} · {ev.time}
-                </span>
-              </div>
-
-              {/* Headline */}
-              <p className="text-sm text-[var(--foreground)] leading-relaxed mb-2">{ev.headline}</p>
-
-              {/* Supply / Demand implications */}
-              <div className="flex flex-wrap gap-2">
-                <ImpactBadge
-                  label={ev.supplyImpact.segment.toUpperCase()}
-                  level={ev.supplyImpact.level}
-                  quant={ev.supplyImpact.quantification}
-                  dur={ev.supplyImpact.duration}
-                />
-                <ImpactBadge
-                  label="DEMAND"
-                  level={ev.demandImpact.level}
-                  quant={ev.demandImpact.quantification}
-                  dur={ev.demandImpact.duration}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
       </section>
     </div>
   );
