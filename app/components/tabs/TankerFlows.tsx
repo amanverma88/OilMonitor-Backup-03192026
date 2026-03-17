@@ -148,7 +148,7 @@ const refineryColor: Record<Refinery["status"], string> = {
 
 // Vessel speed color
 function speedColor(sog: number): string {
-  if (sog < 0.5) return "#64748b"; // anchored/stopped
+  if (sog < 0.5) return "var(--muted-foreground)"; // anchored/stopped
   if (sog < 5) return "#d97706";   // slow
   if (sog < 12) return "#22c55e";  // cruising
   return "#3b82f6";                 // fast
@@ -172,13 +172,13 @@ function LayerToggle({
       onClick={onClick}
       className={`flex items-center gap-2 px-2.5 py-1.5 rounded text-[10px] tracking-wider transition-all ${
         active
-          ? "bg-[#1a1a1a] border border-[#333] text-[#e2e8f0]"
-          : "bg-[#0a0a0a] border border-[#1e1e1e] text-[#64748b]"
+          ? "bg-[#1a1a1a] border border-[#333] text-[var(--foreground)]"
+          : "bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]"
       }`}
     >
       <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: active ? color : "#333" }} />
       <span>{label}</span>
-      <span className="text-[#64748b]">({count})</span>
+      <span className="text-[var(--muted-foreground)]">({count})</span>
     </button>
   );
 }
@@ -187,10 +187,10 @@ function LayerToggle({
 type WsStatus = "connecting" | "connected" | "reconnecting" | "error" | "idle";
 
 const wsStatusDisplay: Record<WsStatus, { color: string; label: string }> = {
-  idle: { color: "#64748b", label: "IDLE" },
-  connecting: { color: "#d97706", label: "CONNECTING" },
+  idle: { color: "var(--muted-foreground)", label: "IDLE" },
+  connecting: { color: "var(--gold)", label: "CONNECTING" },
   connected: { color: "#22c55e", label: "AIS LIVE" },
-  reconnecting: { color: "#d97706", label: "RECONNECTING" },
+  reconnecting: { color: "var(--gold)", label: "RECONNECTING" },
   error: { color: "#dc2626", label: "AIS ERROR" },
 };
 
@@ -425,7 +425,7 @@ export default function TankerFlows() {
           radius: Math.max(4, Math.min(10, field.productionKbd / 600)),
           fillColor: "#d97706",
           fillOpacity: 0.5,
-          color: "#d97706",
+          color: "var(--gold)",
           weight: 1,
         });
         marker.bindTooltip(
@@ -515,7 +515,7 @@ export default function TankerFlows() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h2 className="text-[#d97706] text-lg tracking-wider uppercase">
+          <h2 className="text-[var(--gold)] text-lg tracking-wider uppercase">
             Tanker Trade Flows
           </h2>
           <div className="flex items-center gap-2">
@@ -526,18 +526,18 @@ export default function TankerFlows() {
             <span className="text-[10px]" style={{ color: statusInfo.color }}>{statusInfo.label}</span>
           </div>
         </div>
-        <span className="text-xs text-gray-500">{time}</span>
+        <span className="text-xs text-[var(--muted-foreground)]">{time}</span>
       </div>
 
       {/* Stats bar */}
-      <div className="flex flex-wrap gap-4 text-[10px] tracking-wider text-[#64748b]">
-        <span>LIVE TANKERS: <span className="text-[#e2e8f0]">{vessels.size}</span></span>
+      <div className="flex flex-wrap gap-4 text-[10px] tracking-wider text-[var(--muted-foreground)]">
+        <span>LIVE TANKERS: <span className="text-[var(--foreground)]">{vessels.size}</span></span>
         <span>UNDERWAY: <span className="text-[#22c55e]">{movingCount}</span></span>
-        <span>AIS MSGS: <span className="text-[#e2e8f0]">{msgCount.toLocaleString()}</span></span>
-        <span>OIL FIELDS: <span className="text-[#e2e8f0]">{oilFields.length}</span></span>
-        <span>REFINERIES: <span className="text-[#e2e8f0]">{refineries.length}</span></span>
-        <span>PIPELINES: <span className="text-[#e2e8f0]">{pipelineRoutes.length}</span></span>
-        <span>PROCESSING: <span className="text-[#e2e8f0]">{processingPlants.length}</span></span>
+        <span>AIS MSGS: <span className="text-[var(--foreground)]">{msgCount.toLocaleString()}</span></span>
+        <span>OIL FIELDS: <span className="text-[var(--foreground)]">{oilFields.length}</span></span>
+        <span>REFINERIES: <span className="text-[var(--foreground)]">{refineries.length}</span></span>
+        <span>PIPELINES: <span className="text-[var(--foreground)]">{pipelineRoutes.length}</span></span>
+        <span>PROCESSING: <span className="text-[var(--foreground)]">{processingPlants.length}</span></span>
       </div>
 
       {/* Layer Controls */}
@@ -552,55 +552,55 @@ export default function TankerFlows() {
       {/* Map + Side Panel */}
       <div className="flex gap-3 flex-col lg:flex-row">
         {/* Map */}
-        <div className="flex-1 bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden relative" style={{ minHeight: "500px" }}>
+        <div className="flex-1 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden relative" style={{ minHeight: "500px" }}>
           <div ref={mapRef} className="w-full h-full absolute inset-0" />
           {!mounted && (
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="flex flex-col items-center gap-3">
-                <div className="w-6 h-6 border-2 border-[#d97706]/30 border-t-[#d97706] rounded-full animate-spin" />
-                <span className="text-[10px] text-[#64748b] tracking-widest">INITIALIZING GIS ENGINE...</span>
+                <div className="w-6 h-6 border-2 border-[var(--gold)]/30 border-t-[var(--gold)] rounded-full animate-spin" />
+                <span className="text-[10px] text-[var(--muted-foreground)] tracking-widest">INITIALIZING GIS ENGINE...</span>
               </div>
             </div>
           )}
           {/* Map legend */}
-          <div className="absolute bottom-2 left-2 z-[1000] bg-[#0a0a0a]/90 border border-[#1e1e1e] rounded px-3 py-2 text-[9px] space-y-1">
-            <div className="text-[#64748b] font-bold tracking-wider mb-1">LEGEND</div>
+          <div className="absolute bottom-2 left-2 z-[1000] bg-[var(--card)]/90 border border-[var(--border)] rounded px-3 py-2 text-[9px] space-y-1">
+            <div className="text-[var(--muted-foreground)] font-bold tracking-wider mb-1">LEGEND</div>
             <div className="flex items-center gap-2"><span className="w-0 h-0" style={{ borderLeft: "4px solid transparent", borderRight: "4px solid transparent", borderBottom: "8px solid #22c55e" }} />Tanker (cruising)</div>
-            <div className="flex items-center gap-2"><span className="w-0 h-0" style={{ borderLeft: "4px solid transparent", borderRight: "4px solid transparent", borderBottom: "8px solid #64748b" }} />Tanker (stopped)</div>
-            <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-[#d97706]" />Oil Field</div>
+            <div className="flex items-center gap-2"><span className="w-0 h-0" style={{ borderLeft: "4px solid transparent", borderRight: "4px solid transparent", borderBottom: "8px solid var(--muted-foreground)" }} />Tanker (stopped)</div>
+            <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-[var(--gold)]" />Oil Field</div>
             <div className="flex items-center gap-2"><span className="w-2 h-2 bg-[#22c55e]" style={{ transform: "rotate(45deg)" }} />Refinery</div>
             <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-[#06b6d4]" />Processing</div>
-            <div className="flex items-center gap-2"><span className="w-4 h-[2px] bg-[#d97706]" />Pipeline</div>
+            <div className="flex items-center gap-2"><span className="w-4 h-[2px] bg-[var(--gold)]" />Pipeline</div>
           </div>
         </div>
 
         {/* Side panel — Live Vessels */}
-        <div className="lg:w-[380px] bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden flex flex-col">
-          <div className="px-3 py-2.5 border-b border-[#1e1e1e] flex items-center justify-between">
-            <span className="text-[10px] text-[#d97706] font-bold tracking-widest uppercase">Live Tanker Feed</span>
-            <span className="text-[10px] text-[#64748b]">{vessels.size} tracked</span>
+        <div className="lg:w-[380px] bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden flex flex-col">
+          <div className="px-3 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+            <span className="text-[10px] text-[var(--gold)] font-bold tracking-widest uppercase">Live Tanker Feed</span>
+            <span className="text-[10px] text-[var(--muted-foreground)]">{vessels.size} tracked</span>
           </div>
           {vessels.size === 0 ? (
             <div className="flex-1 flex items-center justify-center p-6">
               <div className="text-center">
                 {wsStatus === "connected" ? (
                   <>
-                    <div className="w-5 h-5 border-2 border-[#d97706]/30 border-t-[#d97706] rounded-full animate-spin mx-auto mb-2" />
-                    <div className="text-[10px] text-[#64748b] tracking-widest">AWAITING AIS TANKER DATA...</div>
-                    <div className="text-[9px] text-[#64748b]/60 mt-1">Filtering ship types 80-89</div>
+                    <div className="w-5 h-5 border-2 border-[var(--gold)]/30 border-t-[var(--gold)] rounded-full animate-spin mx-auto mb-2" />
+                    <div className="text-[10px] text-[var(--muted-foreground)] tracking-widest">AWAITING AIS TANKER DATA...</div>
+                    <div className="text-[9px] text-[var(--muted-foreground)]/60 mt-1">Filtering ship types 80-89</div>
                   </>
                 ) : wsStatus === "error" ? (
                   <div className="text-[10px] text-[#dc2626] tracking-widest">AIS CONNECTION ERROR</div>
                 ) : (
                   <>
-                    <div className="w-5 h-5 border-2 border-[#64748b]/30 border-t-[#64748b] rounded-full animate-spin mx-auto mb-2" />
-                    <div className="text-[10px] text-[#64748b] tracking-widest">{wsStatus === "reconnecting" ? "RECONNECTING..." : "CONNECTING TO AIS..."}</div>
+                    <div className="w-5 h-5 border-2 border-[var(--muted-foreground)]/30 border-t-[var(--muted-foreground)] rounded-full animate-spin mx-auto mb-2" />
+                    <div className="text-[10px] text-[var(--muted-foreground)] tracking-widest">{wsStatus === "reconnecting" ? "RECONNECTING..." : "CONNECTING TO AIS..."}</div>
                   </>
                 )}
               </div>
             </div>
           ) : (
-            <div className="flex-1 overflow-y-auto max-h-[460px] divide-y divide-[#1e1e1e]/50">
+            <div className="flex-1 overflow-y-auto max-h-[460px] divide-y divide-[var(--border)]/50">
               {vesselArray.slice(0, 50).map((vessel) => (
                 <button
                   key={vessel.mmsi}
@@ -611,20 +611,20 @@ export default function TankerFlows() {
                     }
                   }}
                   className={`w-full text-left px-3 py-2 hover:bg-[#111] transition-colors ${
-                    selectedVessel?.mmsi === vessel.mmsi ? "bg-[#111] border-l-2 border-l-[#d97706]" : ""
+                    selectedVessel?.mmsi === vessel.mmsi ? "bg-[#111] border-l-2 border-l-[var(--gold)]" : ""
                   }`}
                 >
                   <div className="flex items-center justify-between mb-0.5">
-                    <span className="text-[11px] font-bold text-[#e2e8f0] truncate mr-2">{vessel.name}</span>
+                    <span className="text-[11px] font-bold text-[var(--foreground)] truncate mr-2">{vessel.name}</span>
                     <span className="text-[9px] font-bold tracking-wider shrink-0" style={{ color: speedColor(vessel.sog) }}>
                       {speedLabel(vessel.sog)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[9px] text-[#64748b]">
+                  <div className="flex items-center justify-between text-[9px] text-[var(--muted-foreground)]">
                     <span>MMSI {vessel.mmsi}</span>
                     <span>{vessel.sog.toFixed(1)} kn / {vessel.cog.toFixed(0)}°</span>
                   </div>
-                  <div className="text-[9px] text-[#64748b] mt-0.5">
+                  <div className="text-[9px] text-[var(--muted-foreground)] mt-0.5">
                     {vessel.lat.toFixed(3)}°, {vessel.lng.toFixed(3)}°
                   </div>
                 </button>
@@ -636,45 +636,45 @@ export default function TankerFlows() {
 
       {/* Selected Vessel Detail */}
       {selectedVessel && (
-        <div className="bg-[#0a0a0a] border border-[#d97706]/30 rounded-lg p-4">
+        <div className="bg-[var(--card)] border border-[var(--gold)]/30 rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
-              <span className="text-sm font-bold text-[#e2e8f0]">{selectedVessel.name}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded font-bold tracking-wider bg-[#1e1e1e]" style={{ color: speedColor(selectedVessel.sog) }}>
+              <span className="text-sm font-bold text-[var(--foreground)]">{selectedVessel.name}</span>
+              <span className="text-[10px] px-2 py-0.5 rounded font-bold tracking-wider bg-[var(--border)]" style={{ color: speedColor(selectedVessel.sog) }}>
                 {speedLabel(selectedVessel.sog)}
               </span>
             </div>
-            <button onClick={() => setSelectedVessel(null)} className="text-[#64748b] hover:text-[#e2e8f0] text-xs">
+            <button onClick={() => setSelectedVessel(null)} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-xs">
               CLOSE
             </button>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-[11px]">
             <div>
-              <div className="text-[9px] text-[#64748b] tracking-wider mb-0.5">MMSI</div>
-              <div className="text-[#e2e8f0]">{selectedVessel.mmsi}</div>
+              <div className="text-[9px] text-[var(--muted-foreground)] tracking-wider mb-0.5">MMSI</div>
+              <div className="text-[var(--foreground)]">{selectedVessel.mmsi}</div>
             </div>
             <div>
-              <div className="text-[9px] text-[#64748b] tracking-wider mb-0.5">TYPE</div>
-              <div className="text-[#e2e8f0]">{shipTypeLabel(selectedVessel.shipType)}</div>
+              <div className="text-[9px] text-[var(--muted-foreground)] tracking-wider mb-0.5">TYPE</div>
+              <div className="text-[var(--foreground)]">{shipTypeLabel(selectedVessel.shipType)}</div>
             </div>
             <div>
-              <div className="text-[9px] text-[#64748b] tracking-wider mb-0.5">SPEED</div>
-              <div className="text-[#e2e8f0]">{selectedVessel.sog.toFixed(1)} knots</div>
+              <div className="text-[9px] text-[var(--muted-foreground)] tracking-wider mb-0.5">SPEED</div>
+              <div className="text-[var(--foreground)]">{selectedVessel.sog.toFixed(1)} knots</div>
             </div>
             <div>
-              <div className="text-[9px] text-[#64748b] tracking-wider mb-0.5">COURSE</div>
-              <div className="text-[#e2e8f0]">{selectedVessel.cog.toFixed(1)}°</div>
+              <div className="text-[9px] text-[var(--muted-foreground)] tracking-wider mb-0.5">COURSE</div>
+              <div className="text-[var(--foreground)]">{selectedVessel.cog.toFixed(1)}°</div>
             </div>
             <div>
-              <div className="text-[9px] text-[#64748b] tracking-wider mb-0.5">POSITION</div>
-              <div className="text-[#e2e8f0]">{selectedVessel.lat.toFixed(4)}°, {selectedVessel.lng.toFixed(4)}°</div>
+              <div className="text-[9px] text-[var(--muted-foreground)] tracking-wider mb-0.5">POSITION</div>
+              <div className="text-[var(--foreground)]">{selectedVessel.lat.toFixed(4)}°, {selectedVessel.lng.toFixed(4)}°</div>
             </div>
           </div>
         </div>
       )}
 
       {/* Data source attribution */}
-      <div className="text-[9px] text-[#64748b]/50 tracking-wider">
+      <div className="text-[9px] text-[var(--muted-foreground)]/50 tracking-wider">
         VESSEL DATA: AISStream.io — REAL-TIME AIS FEED — TANKER TYPES 80-89 — INFRASTRUCTURE: STATIC REFERENCE
       </div>
     </div>

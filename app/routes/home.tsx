@@ -45,11 +45,11 @@ const TABS: Record<LayerId, TabDef[]> = {
   ],
   fundamentals: [
     { id: "supply-demand", label: "MONTHLY SUPPLY-DEMAND", shortLabel: "SUPPLY" },
-    { id: "opec", label: "OPEC+ COMMAND", shortLabel: "OPEC+" },
     { id: "macro", label: "MACROECONOMIC INDICATORS", shortLabel: "MACRO" },
     { id: "money-markets", label: "MONEY MARKETS POSITIONS", shortLabel: "POSITIONS" },
   ],
   events: [
+    { id: "opec", label: "OPEC+ COMMAND", shortLabel: "OPEC+" },
     { id: "news", label: "NEWS & INTELLIGENCE", shortLabel: "NEWS" },
     { id: "georisk", label: "GEO-RISK & SECURITY", shortLabel: "GEO-RISK" },
     { id: "infra", label: "PHYSICAL INFRASTRUCTURE", shortLabel: "INFRA" },
@@ -134,8 +134,8 @@ function Header({ uptime, theme, onToggleTheme }: { uptime: string; theme: "dark
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-[var(--gold)] pulse-gold" />
-          <span className="text-[var(--gold)] text-sm font-bold tracking-[0.2em]">
-            FUNDAMENTALSPLUS
+          <span className="text-sm font-bold tracking-[0.2em]">
+            <span className="text-[var(--foreground)]">Fundamentals</span><span className="text-[var(--gold)]">Plus</span>
           </span>
         </div>
         <span className="hidden sm:inline text-[var(--muted-foreground)] text-[10px] tracking-wider">

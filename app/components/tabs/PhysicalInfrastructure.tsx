@@ -45,7 +45,7 @@ const statusColor = (status: string) => {
     case "Operational": return "bg-green-900/50 text-green-400 border border-green-700/50";
     case "Maintenance": return "bg-yellow-900/40 text-yellow-400 border border-yellow-700/50";
     case "Unplanned Outage": return "bg-red-900/40 text-red-400 border border-red-700/50";
-    default: return "text-[#e2e8f0]";
+    default: return "text-[var(--foreground)]";
   }
 };
 
@@ -54,14 +54,14 @@ const pipelineStatusDot = (status: string) => {
     case "nominal": return "bg-green-500 shadow-green-500/50";
     case "degraded": return "bg-yellow-500 shadow-yellow-500/50";
     case "disruption": return "bg-red-500 shadow-red-500/50";
-    default: return "bg-gray-500";
+    default: return "bg-[var(--muted-foreground)]";
   }
 };
 
 const seismicColor = (mag: number) => {
   if (mag >= 5.0) return "text-red-400";
   if (mag >= 3.0) return "text-yellow-400";
-  return "text-gray-500";
+  return "text-[var(--muted-foreground)]";
 };
 
 const seismicBg = (mag: number) => {
@@ -79,19 +79,19 @@ export default function PhysicalInfrastructure() {
   }, []);
 
   return (
-    <div className="space-y-6 font-mono text-[#e2e8f0]">
+    <div className="space-y-6 font-mono text-[var(--foreground)]">
       {/* Refinery Status */}
-      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#1e1e1e] flex items-center justify-between">
-          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
             Refinery Status — Global Monitor
           </h2>
-          <span className="text-xs text-gray-500">{refineries.length} facilities tracked</span>
+          <span className="text-xs text-[var(--muted-foreground)]">{refineries.length} facilities tracked</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#1e1e1e] text-gray-500 uppercase tracking-wider">
+              <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase tracking-wider">
                 <th className="px-4 py-2 text-left">Facility</th>
                 <th className="px-4 py-2 text-left">Location</th>
                 <th className="px-4 py-2 text-right">Capacity (kb/d)</th>
@@ -103,12 +103,12 @@ export default function PhysicalInfrastructure() {
               {refineries.map((r, i) => (
                 <tr
                   key={r.name}
-                  className={`border-b border-[#1e1e1e]/50 hover:bg-[#111] transition-colors ${
+                  className={`border-b border-[var(--border)]/50 hover:bg-[#111] transition-colors ${
                     r.status === "Unplanned Outage" ? "bg-red-950/10" : ""
                   }`}
                 >
-                  <td className="px-4 py-2 text-[#e2e8f0] font-medium">{r.name}</td>
-                  <td className="px-4 py-2 text-gray-400">{r.location}</td>
+                  <td className="px-4 py-2 text-[var(--foreground)] font-medium">{r.name}</td>
+                  <td className="px-4 py-2 text-[var(--muted-foreground)]">{r.location}</td>
                   <td className="px-4 py-2 text-right tabular-nums">{r.capacity.toLocaleString()}</td>
                   <td className="px-4 py-2 text-center">
                     <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${statusColor(r.status)}`}>
@@ -117,7 +117,7 @@ export default function PhysicalInfrastructure() {
                   </td>
                   <td className="px-4 py-2 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <div className="w-16 h-1.5 bg-[#1e1e1e] rounded-full overflow-hidden">
+                      <div className="w-16 h-1.5 bg-[var(--border)] rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
                             r.utilization > 85 ? "bg-green-500" : r.utilization > 50 ? "bg-yellow-500" : "bg-red-500"
@@ -133,7 +133,7 @@ export default function PhysicalInfrastructure() {
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-2 border-t border-[#1e1e1e] flex items-center gap-4 text-[10px] text-gray-500">
+        <div className="px-4 py-2 border-t border-[var(--border)] flex items-center gap-4 text-[10px] text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-green-500" /> Operational</span>
           <span className="flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-yellow-500" /> Maintenance</span>
           <span className="flex items-center gap-1"><span className="inline-block w-2 h-2 rounded-full bg-red-500" /> Unplanned Outage</span>
@@ -142,28 +142,28 @@ export default function PhysicalInfrastructure() {
       </div>
 
       {/* Pipeline Pulse */}
-      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#1e1e1e]">
-          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border)]">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
             Pipeline Pulse — Flow Monitoring
           </h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#1e1e1e]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border)]">
           {pipelines.map((p) => (
-            <div key={p.name} className="bg-[#0a0a0a] px-4 py-3 flex items-center gap-3">
+            <div key={p.name} className="bg-[var(--card)] px-4 py-3 flex items-center gap-3">
               <div className={`w-2.5 h-2.5 rounded-full shadow-lg ${pipelineStatusDot(p.status)}`} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#e2e8f0]">{p.name}</span>
+                  <span className="text-xs font-bold text-[var(--foreground)]">{p.name}</span>
                   <span className={`text-xs uppercase tracking-wider ${
                     p.status === "nominal" ? "text-green-500" : p.status === "degraded" ? "text-yellow-500" : "text-red-500"
                   }`}>
                     {p.status}
                   </span>
                 </div>
-                <div className="text-[10px] text-gray-500 mt-0.5">{p.route}</div>
+                <div className="text-[10px] text-[var(--muted-foreground)] mt-0.5">{p.route}</div>
                 <div className="flex items-center gap-2 mt-1.5">
-                  <div className="flex-1 h-1 bg-[#1e1e1e] rounded-full overflow-hidden">
+                  <div className="flex-1 h-1 bg-[var(--border)] rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
                         p.flowRate > 85 ? "bg-green-500" : p.flowRate > 60 ? "bg-yellow-500" : "bg-red-500"
@@ -171,13 +171,13 @@ export default function PhysicalInfrastructure() {
                       style={{ width: `${p.flowRate}%` }}
                     />
                   </div>
-                  <span className="text-[10px] tabular-nums text-gray-400 w-10 text-right">{p.flowRate}%</span>
+                  <span className="text-[10px] tabular-nums text-[var(--muted-foreground)] w-10 text-right">{p.flowRate}%</span>
                 </div>
               </div>
             </div>
           ))}
         </div>
-        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+        <div className="px-4 py-2 border-t border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">
           {pipelines.filter(p => p.status === "disruption").length > 0 && (
             <span className="text-red-400">
               ⚠ {pipelines.filter(p => p.status === "disruption").length} pipeline(s) reporting disruption
@@ -192,14 +192,14 @@ export default function PhysicalInfrastructure() {
       </div>
 
       {/* Seismic / Disaster Feed */}
-      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#1e1e1e] flex items-center justify-between">
-          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
             Seismic / Disaster Feed — USGS Proximity Monitor
           </h2>
-          <span className="text-[10px] text-gray-500">Near offshore platforms</span>
+          <span className="text-[10px] text-[var(--muted-foreground)]">Near offshore platforms</span>
         </div>
-        <div className="divide-y divide-[#1e1e1e]/50">
+        <div className="divide-y divide-[var(--border)]/50">
           {seismicEvents.map((e, i) => (
             <div
               key={i}
@@ -211,13 +211,13 @@ export default function PhysicalInfrastructure() {
                     {e.magnitude.toFixed(1)}
                   </div>
                   <div>
-                    <div className="text-xs text-[#e2e8f0]">{e.location}</div>
-                    <div className="text-[10px] text-gray-500 mt-0.5">
-                      Depth: {e.depth}km — Nearest: <span className="text-gray-400">{e.nearestPlatform}</span> ({e.distanceKm}km)
+                    <div className="text-xs text-[var(--foreground)]">{e.location}</div>
+                    <div className="text-[10px] text-[var(--muted-foreground)] mt-0.5">
+                      Depth: {e.depth}km — Nearest: <span className="text-[var(--muted-foreground)]">{e.nearestPlatform}</span> ({e.distanceKm}km)
                     </div>
                   </div>
                 </div>
-                <div className="text-[10px] text-gray-500 whitespace-nowrap">{e.time}</div>
+                <div className="text-[10px] text-[var(--muted-foreground)] whitespace-nowrap">{e.time}</div>
               </div>
               {e.magnitude >= 5.0 && (
                 <div className="mt-1.5 ml-[3.25rem] text-[10px] text-red-400 font-bold uppercase tracking-wider">
@@ -227,7 +227,7 @@ export default function PhysicalInfrastructure() {
             </div>
           ))}
         </div>
-        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+        <div className="px-4 py-2 border-t border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">
           Source: USGS Earthquake Hazards Program — Events within 300km of tracked offshore installations — Last 72h
         </div>
       </div>

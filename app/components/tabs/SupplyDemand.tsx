@@ -18,15 +18,6 @@ import {
 // 1. Global Supply-Demand Balance (monthly, Jan 2025 - Mar 2026)
 // ---------------------------------------------------------------------------
 const monthlyBalance = [
-  { month: "Jan 2025", supply: 102.3, demand: 101.8, balance: 0.5,  stockChange: 15.5 },
-  { month: "Feb 2025", supply: 102.1, demand: 101.5, balance: 0.6,  stockChange: 16.8 },
-  { month: "Mar 2025", supply: 102.4, demand: 101.9, balance: 0.5,  stockChange: 15.5 },
-  { month: "Apr 2025", supply: 102.6, demand: 102.2, balance: 0.4,  stockChange: 12.0 },
-  { month: "May 2025", supply: 102.8, demand: 102.7, balance: 0.1,  stockChange: 3.1  },
-  { month: "Jun 2025", supply: 102.9, demand: 103.1, balance: -0.2, stockChange: -6.0 },
-  { month: "Jul 2025", supply: 103.0, demand: 103.5, balance: -0.5, stockChange: -15.5},
-  { month: "Aug 2025", supply: 103.1, demand: 103.7, balance: -0.6, stockChange: -18.6},
-  { month: "Sep 2025", supply: 103.2, demand: 103.3, balance: -0.1, stockChange: -3.0 },
   { month: "Oct 2025", supply: 103.4, demand: 103.0, balance: 0.4,  stockChange: 12.4 },
   { month: "Nov 2025", supply: 103.3, demand: 102.8, balance: 0.5,  stockChange: 15.0 },
   { month: "Dec 2025", supply: 103.5, demand: 103.1, balance: 0.4,  stockChange: 12.4 },
@@ -85,14 +76,14 @@ function balanceColor(v: number) {
 
 const darkTooltipStyle = {
   contentStyle: {
-    backgroundColor: "#0a0a0a",
-    border: "1px solid #1e1e1e",
+    backgroundColor: "var(--card)",
+    border: "1px solid var(--border)",
     borderRadius: 6,
-    color: "#e2e8f0",
+    color: "var(--foreground)",
     fontSize: 12,
   },
-  itemStyle: { color: "#e2e8f0" },
-  labelStyle: { color: "#d97706", fontWeight: 700 },
+  itemStyle: { color: "var(--foreground)" },
+  labelStyle: { color: "var(--gold)", fontWeight: 700 },
 };
 
 // ---------------------------------------------------------------------------
@@ -100,23 +91,67 @@ const darkTooltipStyle = {
 // ---------------------------------------------------------------------------
 export default function SupplyDemand() {
   return (
-    <div className="font-mono min-h-screen bg-[#050505] text-[#e2e8f0] p-6 space-y-8">
+    <div className="font-mono min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 space-y-8">
       {/* Page title */}
-      <h1 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+      <h1 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
         Monthly Supply-Demand
       </h1>
 
       {/* ----------------------------------------------------------------- */}
+      {/* Local States — Supply, Demand & Inventory                          */}
+      {/* ----------------------------------------------------------------- */}
+      <section>
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
+          Local States
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 space-y-2">
+            <div className="text-[10px] text-[var(--muted-foreground)] uppercase tracking-wider">Supply State</div>
+            <div className="text-xl font-bold text-[var(--foreground)]">103.7 <span className="text-xs text-[var(--muted-foreground)]">mb/d</span></div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#22c55e]">&#9650; +0.3 m/m</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#22c55e]/10 text-[#22c55e] font-bold">RISING</span>
+            </div>
+            <p className="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+              Non-OPEC growth (+0.5 mb/d YoY) led by US shale and Guyana. OPEC+ output stable at current quotas.
+            </p>
+          </div>
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 space-y-2">
+            <div className="text-[10px] text-[var(--muted-foreground)] uppercase tracking-wider">Demand State</div>
+            <div className="text-xl font-bold text-[var(--foreground)]">103.2 <span className="text-xs text-[var(--muted-foreground)]">mb/d</span></div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#22c55e]">&#9650; +0.5 m/m</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#22c55e]/10 text-[#22c55e] font-bold">SEASONAL UPTURN</span>
+            </div>
+            <p className="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+              Asian demand recovering as China refinery throughput rises. US driving season approaching supports gasoline pull.
+            </p>
+          </div>
+          <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 space-y-2">
+            <div className="text-[10px] text-[var(--muted-foreground)] uppercase tracking-wider">Inventory State</div>
+            <div className="text-xl font-bold text-[var(--foreground)]">5,415 <span className="text-xs text-[var(--muted-foreground)]">mb (OECD)</span></div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold text-[#dc2626]">&#9660; -32 mb vs 5-yr avg</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--gold)]/10 text-[var(--gold)] font-bold">BELOW AVERAGE</span>
+            </div>
+            <p className="text-[11px] text-[var(--muted-foreground)] leading-relaxed">
+              OECD commercial stocks 32mb below 5-year average. Days of forward cover at 55.8 — tightening as surplus narrows.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ----------------------------------------------------------------- */}
       {/* 1. Global Supply-Demand Balance Table                              */}
       {/* ----------------------------------------------------------------- */}
-      <section className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-5">
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+      <section className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           Global Supply-Demand Balance
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#1e1e1e] text-gray-500">
+              <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                 <th className="text-left py-2 pr-4">Month</th>
                 <th className="text-right py-2 px-4">World Supply (mb/d)</th>
                 <th className="text-right py-2 px-4">World Demand (mb/d)</th>
@@ -128,9 +163,9 @@ export default function SupplyDemand() {
               {monthlyBalance.map((row) => (
                 <tr
                   key={row.month}
-                  className="border-b border-[#1e1e1e]/50 hover:bg-[#111]"
+                  className="border-b border-[var(--border)]/50 hover:bg-[#111]"
                 >
-                  <td className="py-2 pr-4 text-gray-400">{row.month}</td>
+                  <td className="py-2 pr-4 text-[var(--muted-foreground)]">{row.month}</td>
                   <td className="text-right py-2 px-4">{row.supply.toFixed(1)}</td>
                   <td className="text-right py-2 px-4">{row.demand.toFixed(1)}</td>
                   <td className={`text-right py-2 px-4 ${balanceColor(row.balance)}`}>
@@ -152,27 +187,27 @@ export default function SupplyDemand() {
       {/* 2. Inventory Levels by Region                                      */}
       {/* ----------------------------------------------------------------- */}
       <section>
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           Inventory Levels by Region
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {inventoryRegions.map((r) => (
             <div
               key={r.region}
-              className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-5 space-y-3"
+              className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 space-y-3"
             >
-              <h3 className="text-xs font-bold tracking-wider uppercase text-gray-500">
+              <h3 className="text-xs font-bold tracking-wider uppercase text-[var(--muted-foreground)]">
                 {r.region}
               </h3>
-              <p className="text-2xl font-bold text-[#e2e8f0]">
+              <p className="text-2xl font-bold text-[var(--foreground)]">
                 {r.level.toLocaleString()}{" "}
-                <span className="text-xs text-gray-500">mb</span>
+                <span className="text-xs text-[var(--muted-foreground)]">mb</span>
               </p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-[var(--muted-foreground)]">
                 Days of forward cover:{" "}
-                <span className="text-[#e2e8f0]">{r.daysCover}</span>
+                <span className="text-[var(--foreground)]">{r.daysCover}</span>
               </p>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-[var(--muted-foreground)]">
                 vs 5-yr avg:{" "}
                 <span className={balanceColor(r.vsAvg)}>
                   {r.vsAvg > 0 ? "+" : ""}
@@ -187,29 +222,29 @@ export default function SupplyDemand() {
       {/* ----------------------------------------------------------------- */}
       {/* 3. Supply Breakdown Chart (stacked bar)                            */}
       {/* ----------------------------------------------------------------- */}
-      <section className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-5">
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+      <section className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           Supply Breakdown by Quarter
         </h2>
         <ResponsiveContainer width="100%" height={340}>
           <BarChart data={supplyBreakdown}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e1e1e" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis
               dataKey="quarter"
-              tick={{ fill: "#6b7280", fontSize: 11 }}
-              axisLine={{ stroke: "#1e1e1e" }}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              axisLine={{ stroke: "var(--border)" }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "#6b7280", fontSize: 11 }}
-              axisLine={{ stroke: "#1e1e1e" }}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              axisLine={{ stroke: "var(--border)" }}
               tickLine={false}
               domain={[0, 110]}
               label={{
                 value: "mb/d",
                 angle: -90,
                 position: "insideLeft",
-                fill: "#6b7280",
+                fill: "var(--muted-foreground)",
                 fontSize: 11,
               }}
             />
@@ -219,7 +254,7 @@ export default function SupplyDemand() {
               labelStyle={darkTooltipStyle.labelStyle}
             />
             <Legend
-              wrapperStyle={{ fontSize: 11, color: "#e2e8f0" }}
+              wrapperStyle={{ fontSize: 11, color: "var(--foreground)" }}
             />
             <Bar dataKey="opec" name="OPEC" stackId="a" fill="#d97706" />
             <Bar dataKey="nonOpec" name="Non-OPEC" stackId="a" fill="#2563eb" />
@@ -236,29 +271,29 @@ export default function SupplyDemand() {
       {/* ----------------------------------------------------------------- */}
       {/* 4. Demand by Region Area Chart                                     */}
       {/* ----------------------------------------------------------------- */}
-      <section className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-5">
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+      <section className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           Demand by Region (Quarterly)
         </h2>
         <ResponsiveContainer width="100%" height={340}>
           <AreaChart data={demandByRegion}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e1e1e" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis
               dataKey="quarter"
-              tick={{ fill: "#6b7280", fontSize: 11 }}
-              axisLine={{ stroke: "#1e1e1e" }}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              axisLine={{ stroke: "var(--border)" }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "#6b7280", fontSize: 11 }}
-              axisLine={{ stroke: "#1e1e1e" }}
+              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+              axisLine={{ stroke: "var(--border)" }}
               tickLine={false}
               domain={[0, 110]}
               label={{
                 value: "mb/d",
                 angle: -90,
                 position: "insideLeft",
-                fill: "#6b7280",
+                fill: "var(--muted-foreground)",
                 fontSize: 11,
               }}
             />
@@ -268,7 +303,7 @@ export default function SupplyDemand() {
               labelStyle={darkTooltipStyle.labelStyle}
             />
             <Legend
-              wrapperStyle={{ fontSize: 11, color: "#e2e8f0" }}
+              wrapperStyle={{ fontSize: 11, color: "var(--foreground)" }}
             />
             <Area
               type="monotone"
@@ -295,14 +330,14 @@ export default function SupplyDemand() {
       {/* ----------------------------------------------------------------- */}
       {/* 5. Forecast Table                                                  */}
       {/* ----------------------------------------------------------------- */}
-      <section className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-5">
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+      <section className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-5">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           EIA STEO Forecast
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#1e1e1e] text-gray-500">
+              <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                 <th className="text-left py-2 pr-4">Quarter</th>
                 <th className="text-right py-2 px-4">World Supply (mb/d)</th>
                 <th className="text-right py-2 px-4">World Demand (mb/d)</th>
@@ -313,9 +348,9 @@ export default function SupplyDemand() {
               {forecastData.map((row) => (
                 <tr
                   key={row.quarter}
-                  className="border-b border-[#1e1e1e]/50 hover:bg-[#111]"
+                  className="border-b border-[var(--border)]/50 hover:bg-[#111]"
                 >
-                  <td className="py-2 pr-4 text-gray-400">{row.quarter}</td>
+                  <td className="py-2 pr-4 text-[var(--muted-foreground)]">{row.quarter}</td>
                   <td className="text-right py-2 px-4">{row.supply.toFixed(1)}</td>
                   <td className="text-right py-2 px-4">{row.demand.toFixed(1)}</td>
                   <td className={`text-right py-2 pl-4 ${balanceColor(row.balance)}`}>
@@ -332,7 +367,7 @@ export default function SupplyDemand() {
       {/* ----------------------------------------------------------------- */}
       {/* Footer                                                             */}
       {/* ----------------------------------------------------------------- */}
-      <footer className="text-center text-xs text-gray-500 pt-4 pb-8">
+      <footer className="text-center text-xs text-[var(--muted-foreground)] pt-4 pb-8">
         Source: EIA Short-Term Energy Outlook (STEO) — March 2026
       </footer>
     </div>

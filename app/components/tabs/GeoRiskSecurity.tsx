@@ -34,20 +34,20 @@ interface CyberIncident {
 // --- Threat level styles ---
 const threatBadge: Record<ThreatLevel, string> = {
   Critical: "bg-[#dc2626]/20 text-[#dc2626] border border-[#dc2626]/40",
-  High: "bg-[#d97706]/20 text-[#d97706] border border-[#d97706]/40",
+  High: "bg-[var(--gold)]/20 text-[var(--gold)] border border-[var(--gold)]/40",
   Medium: "bg-[#3b82f6]/20 text-[#3b82f6] border border-[#3b82f6]/40",
 };
 
 const threatDot: Record<ThreatLevel, string> = {
   Critical: "bg-[#dc2626]",
-  High: "bg-[#d97706]",
+  High: "bg-[var(--gold)]",
   Medium: "bg-[#3b82f6]",
 };
 
 // --- Severity styles ---
 const severityColor: Record<AlertSeverity, string> = {
   critical: "text-[#dc2626]",
-  high: "text-[#d97706]",
+  high: "text-[var(--gold)]",
   medium: "text-[#eab308]",
   info: "text-[#3b82f6]",
 };
@@ -62,7 +62,7 @@ const severityIcon: Record<AlertSeverity, string> = {
 // --- Cyber status ---
 const cyberStatusStyle: Record<CyberStatus, string> = {
   Active: "bg-[#dc2626]/20 text-[#dc2626]",
-  Contained: "bg-[#d97706]/20 text-[#d97706]",
+  Contained: "bg-[var(--gold)]/20 text-[var(--gold)]",
   Resolved: "bg-[#22c55e]/20 text-[#22c55e]",
 };
 
@@ -280,7 +280,7 @@ export default function GeoRiskSecurity() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <h2 className="text-[#d97706] text-lg tracking-wider uppercase">
+          <h2 className="text-[var(--gold)] text-lg tracking-wider uppercase">
             Geo-Risk &amp; Security
           </h2>
           <div className="flex items-center gap-2">
@@ -290,26 +290,26 @@ export default function GeoRiskSecurity() {
             </span>
           </div>
         </div>
-        <span className="text-xs text-gray-500">{time}</span>
+        <span className="text-xs text-[var(--muted-foreground)]">{time}</span>
       </div>
 
       {/* Theater Monitoring */}
       <section>
-        <h3 className="text-xs text-gray-500 uppercase tracking-widest mb-3">
+        <h3 className="text-xs text-[var(--muted-foreground)] uppercase tracking-widest mb-3">
           Theater Monitoring — Active Conflict Zones
         </h3>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {theaterZones.map((zone) => (
             <div
               key={zone.region}
-              className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-md p-4"
+              className="bg-[var(--card)] border border-[var(--border)] rounded-md p-4"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <span
                     className={`inline-block w-2 h-2 rounded-full ${threatDot[zone.threatLevel]}`}
                   />
-                  <span className="text-sm text-[#e2e8f0] font-bold">
+                  <span className="text-sm text-[var(--foreground)] font-bold">
                     {zone.region}
                   </span>
                 </div>
@@ -319,14 +319,14 @@ export default function GeoRiskSecurity() {
                   {zone.threatLevel.toUpperCase()}
                 </span>
               </div>
-              <p className="text-xs text-gray-400 leading-relaxed mb-3">
+              <p className="text-xs text-[var(--muted-foreground)] leading-relaxed mb-3">
                 {zone.description}
               </p>
-              <div className="flex items-center justify-between border-t border-[#1e1e1e] pt-2">
-                <span className="text-[10px] text-gray-500">
+              <div className="flex items-center justify-between border-t border-[var(--border)] pt-2">
+                <span className="text-[10px] text-[var(--muted-foreground)]">
                   {zone.lastUpdated}
                 </span>
-                <span className="text-[10px] text-[#d97706]">
+                <span className="text-[10px] text-[var(--gold)]">
                   {zone.impactBpd}
                 </span>
               </div>
@@ -337,17 +337,17 @@ export default function GeoRiskSecurity() {
 
       {/* Security Alerts */}
       <section>
-        <h3 className="text-xs text-gray-500 uppercase tracking-widest mb-3">
+        <h3 className="text-xs text-[var(--muted-foreground)] uppercase tracking-widest mb-3">
           Security Alerts Feed
         </h3>
         <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
           {securityAlerts.map((alert) => (
             <div
               key={alert.id}
-              className={`bg-[#0a0a0a] border rounded-md p-3 flex items-start gap-3 ${
+              className={`bg-[var(--card)] border rounded-md p-3 flex items-start gap-3 ${
                 alert.isActive
                   ? "border-[#dc2626]/30"
-                  : "border-[#1e1e1e]"
+                  : "border-[var(--border)]"
               }`}
             >
               {/* Severity / active indicator */}
@@ -365,7 +365,7 @@ export default function GeoRiskSecurity() {
 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] text-gray-500">
+                  <span className="text-[10px] text-[var(--muted-foreground)]">
                     {alert.timestamp}
                   </span>
                   <span
@@ -379,7 +379,7 @@ export default function GeoRiskSecurity() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-[#e2e8f0] leading-relaxed">
+                <p className="text-xs text-[var(--foreground)] leading-relaxed">
                   {alert.description}
                 </p>
               </div>
@@ -391,7 +391,7 @@ export default function GeoRiskSecurity() {
       {/* Cyber Perimeter */}
       <section>
         <div className="flex items-center gap-3 mb-3">
-          <h3 className="text-xs text-gray-500 uppercase tracking-widest">
+          <h3 className="text-xs text-[var(--muted-foreground)] uppercase tracking-widest">
             Cyber Perimeter — Energy Sector Threat Board
           </h3>
           {activeCyberCount > 0 && (
@@ -400,20 +400,20 @@ export default function GeoRiskSecurity() {
             </span>
           )}
         </div>
-        <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-md overflow-hidden">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-md overflow-hidden">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#1e1e1e]">
-                <th className="text-left text-[10px] text-gray-500 uppercase tracking-wider p-3">
+              <tr className="border-b border-[var(--border)]">
+                <th className="text-left text-[10px] text-[var(--muted-foreground)] uppercase tracking-wider p-3">
                   Threat Actor / Malware
                 </th>
-                <th className="text-left text-[10px] text-gray-500 uppercase tracking-wider p-3">
+                <th className="text-left text-[10px] text-[var(--muted-foreground)] uppercase tracking-wider p-3">
                   Target
                 </th>
-                <th className="text-center text-[10px] text-gray-500 uppercase tracking-wider p-3">
+                <th className="text-center text-[10px] text-[var(--muted-foreground)] uppercase tracking-wider p-3">
                   Status
                 </th>
-                <th className="text-right text-[10px] text-gray-500 uppercase tracking-wider p-3">
+                <th className="text-right text-[10px] text-[var(--muted-foreground)] uppercase tracking-wider p-3">
                   Days
                 </th>
               </tr>
@@ -422,7 +422,7 @@ export default function GeoRiskSecurity() {
               {cyberIncidents.map((incident) => (
                 <tr
                   key={incident.id}
-                  className="border-b border-[#1e1e1e] last:border-b-0 hover:bg-[#0f0f0f] transition-colors"
+                  className="border-b border-[var(--border)] last:border-b-0 hover:bg-[#0f0f0f] transition-colors"
                 >
                   <td className="p-3">
                     <div className="flex items-center gap-2">
@@ -431,14 +431,14 @@ export default function GeoRiskSecurity() {
                         className={`font-bold ${
                           incident.status === "Active"
                             ? "text-[#dc2626]"
-                            : "text-[#e2e8f0]"
+                            : "text-[var(--foreground)]"
                         }`}
                       >
                         {incident.attackName}
                       </span>
                     </div>
                   </td>
-                  <td className="p-3 text-gray-400">{incident.target}</td>
+                  <td className="p-3 text-[var(--muted-foreground)]">{incident.target}</td>
                   <td className="p-3 text-center">
                     <span
                       className={`text-[10px] px-2 py-0.5 rounded ${cyberStatusStyle[incident.status]}`}
@@ -446,7 +446,7 @@ export default function GeoRiskSecurity() {
                       {incident.status.toUpperCase()}
                     </span>
                   </td>
-                  <td className="p-3 text-right text-gray-400">
+                  <td className="p-3 text-right text-[var(--muted-foreground)]">
                     {incident.daysSinceDetection}d
                   </td>
                 </tr>

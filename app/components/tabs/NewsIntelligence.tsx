@@ -28,20 +28,20 @@ function isTier1(source: string): boolean {
 
 // --- Category colors for left border ---
 const categoryBorderColor: Record<Category, string> = {
-  Geopolitics: "border-l-[#d97706]",
+  Geopolitics: "border-l-[var(--gold)]",
   Macro: "border-l-[#3b82f6]",
   "Infrastructure Disruptions": "border-l-[#dc2626]",
   "Supply Shocks": "border-l-[#a855f7]",
 };
 
 const categoryBadgeColor: Record<Category, string> = {
-  Geopolitics: "bg-[#d97706]/15 text-[#d97706]",
+  Geopolitics: "bg-[var(--gold)]/15 text-[var(--gold)]",
   Macro: "bg-[#3b82f6]/15 text-[#3b82f6]",
   "Infrastructure Disruptions": "bg-[#dc2626]/15 text-[#dc2626]",
   "Supply Shocks": "bg-[#a855f7]/15 text-[#a855f7]",
 };
 
-const regionBadgeColor = "bg-[#1e1e1e] text-gray-400";
+const regionBadgeColor = "bg-[var(--border)] text-[var(--muted-foreground)]";
 
 // --- Mock News Data (March 2026, realistic) ---
 const newsData: NewsItem[] = [
@@ -285,17 +285,17 @@ export default function NewsIntelligence() {
     <div className="font-mono space-y-4 p-2">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-[#d97706] text-lg tracking-wider uppercase">
+        <h2 className="text-[var(--gold)] text-lg tracking-wider uppercase">
           News &amp; Intelligence
         </h2>
-        <span className="text-xs text-gray-500">
+        <span className="text-xs text-[var(--muted-foreground)]">
           {filtered.length} items
         </span>
       </div>
 
       {/* Category Filters */}
       <div className="space-y-2">
-        <div className="text-[10px] text-gray-500 uppercase tracking-widest">
+        <div className="text-[10px] text-[var(--muted-foreground)] uppercase tracking-widest">
           Categories
         </div>
         <div className="flex flex-wrap gap-2">
@@ -308,7 +308,7 @@ export default function NewsIntelligence() {
                 className={`px-3 py-1.5 rounded text-xs border transition-colors ${
                   active
                     ? `${categoryBadgeColor[cat]} border-current`
-                    : "bg-[#0a0a0a] text-gray-600 border-[#1e1e1e]"
+                    : "bg-[var(--card)] text-gray-600 border-[var(--border)]"
                 }`}
               >
                 {cat}
@@ -320,7 +320,7 @@ export default function NewsIntelligence() {
 
       {/* Region Filters */}
       <div className="space-y-2">
-        <div className="text-[10px] text-gray-500 uppercase tracking-widest">
+        <div className="text-[10px] text-[var(--muted-foreground)] uppercase tracking-widest">
           Regional Filter
         </div>
         <div className="flex flex-wrap gap-2">
@@ -332,8 +332,8 @@ export default function NewsIntelligence() {
                 onClick={() => toggleRegion(reg)}
                 className={`px-3 py-1.5 rounded text-xs border transition-colors ${
                   active
-                    ? "bg-[#d97706]/10 text-[#d97706] border-[#d97706]/40"
-                    : "bg-[#0a0a0a] text-gray-600 border-[#1e1e1e]"
+                    ? "bg-[var(--gold)]/10 text-[var(--gold)] border-[var(--gold)]/40"
+                    : "bg-[var(--card)] text-gray-600 border-[var(--border)]"
                 }`}
               >
                 {reg}
@@ -356,25 +356,25 @@ export default function NewsIntelligence() {
         {filtered.map((item) => (
           <div
             key={item.id}
-            className={`bg-[#0a0a0a] border border-[#1e1e1e] ${categoryBorderColor[item.category]} border-l-2 rounded-md p-3 hover:bg-[#0f0f0f] transition-colors`}
+            className={`bg-[var(--card)] border border-[var(--border)] ${categoryBorderColor[item.category]} border-l-2 rounded-md p-3 hover:bg-[#0f0f0f] transition-colors`}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1 min-w-0">
                 {/* Meta row */}
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                  <span className="text-[10px] text-gray-500">
+                  <span className="text-[10px] text-[var(--muted-foreground)]">
                     {item.time}
                   </span>
                   <span className="text-[10px] text-gray-600">|</span>
                   <span className="flex items-center gap-1">
                     {isTier1(item.source) && (
-                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#d97706]" />
+                      <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--gold)]" />
                     )}
                     <span
                       className={`text-[11px] font-bold ${
                         isTier1(item.source)
-                          ? "text-[#d97706]"
-                          : "text-gray-400"
+                          ? "text-[var(--gold)]"
+                          : "text-[var(--muted-foreground)]"
                       }`}
                     >
                       {item.source}
@@ -383,7 +383,7 @@ export default function NewsIntelligence() {
                 </div>
 
                 {/* Headline */}
-                <p className="text-sm text-[#e2e8f0] leading-relaxed">
+                <p className="text-sm text-[var(--foreground)] leading-relaxed">
                   {item.headline}
                 </p>
 
@@ -400,7 +400,7 @@ export default function NewsIntelligence() {
                     {item.region}
                   </span>
                   {isTier1(item.source) && (
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-[#d97706]/10 text-[#d97706]">
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--gold)]/10 text-[var(--gold)]">
                       TIER 1
                     </span>
                   )}
@@ -409,7 +409,7 @@ export default function NewsIntelligence() {
                       ? "bg-green-900/40 text-green-400 border border-green-700/50"
                       : item.signal === "bearish"
                       ? "bg-red-900/40 text-red-400 border border-red-700/50"
-                      : "bg-gray-800 text-gray-400 border border-gray-700/50"
+                      : "bg-gray-800 text-[var(--muted-foreground)] border border-gray-700/50"
                   }`}>
                     {item.signal === "bullish" ? "BULL" : item.signal === "bearish" ? "BEAR" : "NTRL"}
                   </span>

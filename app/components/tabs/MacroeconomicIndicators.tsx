@@ -204,7 +204,7 @@ function ChangeArrow({ value }: { value: number }) {
   if (value < 0) {
     return <span className="text-[#dc2626]">&#9660; -{Math.abs(value).toFixed(1)}</span>;
   }
-  return <span className="text-gray-500">&#9654; 0.0</span>;
+  return <span className="text-[var(--muted-foreground)]">&#9654; 0.0</span>;
 }
 
 // --- Trend Arrow for GECON ---
@@ -215,25 +215,47 @@ function TrendArrow({ value }: { value: number }) {
   if (value < 0) {
     return <span className="text-[#dc2626]">&#9660;</span>;
   }
-  return <span className="text-gray-500">&#9654;</span>;
+  return <span className="text-[var(--muted-foreground)]">&#9654;</span>;
 }
 
 export default function MacroeconomicIndicators() {
   return (
-    <div className="font-mono min-h-screen bg-[#050505] text-[#e2e8f0] p-6 space-y-8">
+    <div className="font-mono min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+        <h1 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
           Macroeconomic Indicators
         </h1>
-        <p className="text-gray-500 text-xs mt-1">
+        <p className="text-[var(--muted-foreground)] text-xs mt-1">
           Real-time economic data impacting global crude oil markets
         </p>
       </div>
 
+      {/* Analyst Commentary Feed — moved to top */}
+      <section>
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
+          Analyst Commentary Feed
+        </h2>
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg divide-y divide-[var(--border)]/50">
+          {ANALYST_COMMENTARY.map((item, idx) => (
+            <div key={idx} className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold text-[var(--gold)]">
+                  {item.source}
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">{item.timestamp}</span>
+              </div>
+              <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
+                {item.text}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* FRED Key Indicators Grid */}
       <section>
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           FRED Key Indicators
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -243,27 +265,27 @@ export default function MacroeconomicIndicators() {
                 ? "#22c55e"
                 : indicator.change < 0
                   ? "#dc2626"
-                  : "#6b7280";
+                  : "var(--muted-foreground)";
             return (
               <div
                 key={indicator.name}
-                className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-4"
+                className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400 text-xs uppercase tracking-wide">
+                  <span className="text-[var(--muted-foreground)] text-xs uppercase tracking-wide">
                     {indicator.name}
                   </span>
                   <ChangeArrow value={indicator.change} />
                 </div>
                 <div className="mt-2 flex items-baseline gap-3">
-                  <span className="text-2xl font-bold text-[#e2e8f0]">
+                  <span className="text-2xl font-bold text-[var(--foreground)]">
                     {indicator.current}
                   </span>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-[var(--muted-foreground)]">
                     prev {indicator.previous}
                   </span>
                 </div>
-                <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                <p className="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">
                   {indicator.commentary}
                 </p>
                 <MiniSparkline data={indicator.sparkline} color={sparkColor} />
@@ -275,13 +297,13 @@ export default function MacroeconomicIndicators() {
 
       {/* GECON Index Table */}
       <section>
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           GECON Index — Global Economic Conditions
         </h2>
-        <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
+        <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#1e1e1e] text-gray-500 text-xs uppercase tracking-wide">
+              <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)] text-xs uppercase tracking-wide">
                 <th className="text-left p-3 font-medium">Region</th>
                 <th className="text-right p-3 font-medium">Current Index</th>
                 <th className="text-right p-3 font-medium">Previous Month</th>
@@ -293,13 +315,13 @@ export default function MacroeconomicIndicators() {
               {GECON_DATA.map((row) => (
                 <tr
                   key={row.region}
-                  className="border-b border-[#1e1e1e]/50 hover:bg-[#111111] transition-colors"
+                  className="border-b border-[var(--border)]/50 hover:bg-[#111111] transition-colors"
                 >
-                  <td className="p-3 text-[#e2e8f0]">{row.region}</td>
-                  <td className="p-3 text-right font-bold text-[#e2e8f0]">
+                  <td className="p-3 text-[var(--foreground)]">{row.region}</td>
+                  <td className="p-3 text-right font-bold text-[var(--foreground)]">
                     {row.current.toFixed(1)}
                   </td>
-                  <td className="p-3 text-right text-gray-400">
+                  <td className="p-3 text-right text-[var(--muted-foreground)]">
                     {row.previousMonth.toFixed(1)}
                   </td>
                   <td
@@ -308,7 +330,7 @@ export default function MacroeconomicIndicators() {
                         ? "text-[#22c55e]"
                         : row.threeMonthChange < 0
                           ? "text-[#dc2626]"
-                          : "text-gray-500"
+                          : "text-[var(--muted-foreground)]"
                     }`}
                   >
                     {row.threeMonthChange > 0 ? "+" : ""}
@@ -326,20 +348,20 @@ export default function MacroeconomicIndicators() {
 
       {/* World Investment Portfolio Indices */}
       <section>
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
+        <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
           World Investment Portfolio Indices
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {PORTFOLIO_INDICES.map((index) => (
             <div
               key={index.name}
-              className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg p-4"
+              className="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4"
             >
-              <span className="text-gray-400 text-xs uppercase tracking-wide">
+              <span className="text-[var(--muted-foreground)] text-xs uppercase tracking-wide">
                 {index.name}
               </span>
               <div className="mt-2 flex items-baseline gap-3">
-                <span className="text-xl font-bold text-[#e2e8f0]">
+                <span className="text-xl font-bold text-[var(--foreground)]">
                   {index.value}
                 </span>
                 <span
@@ -351,7 +373,7 @@ export default function MacroeconomicIndicators() {
                   {index.changePct.toFixed(1)}%
                 </span>
               </div>
-              <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+              <p className="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">
                 {index.commentary}
               </p>
             </div>
@@ -359,30 +381,8 @@ export default function MacroeconomicIndicators() {
         </div>
       </section>
 
-      {/* Analyst Commentary Feed */}
-      <section>
-        <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706] mb-4">
-          Analyst Commentary Feed
-        </h2>
-        <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg divide-y divide-[#1e1e1e]/50">
-          {ANALYST_COMMENTARY.map((item, idx) => (
-            <div key={idx} className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-[#d97706]">
-                  {item.source}
-                </span>
-                <span className="text-xs text-gray-500">{item.timestamp}</span>
-              </div>
-              <p className="text-sm text-gray-400 leading-relaxed">
-                {item.text}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Footer */}
-      <footer className="text-center text-xs text-gray-500 pt-4 border-t border-[#1e1e1e]">
+      <footer className="text-center text-xs text-[var(--muted-foreground)] pt-4 border-t border-[var(--border)]">
         Sources: Federal Reserve (FRED), World Bank (GECON), Bloomberg — March 2026
       </footer>
     </div>

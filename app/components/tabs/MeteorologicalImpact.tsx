@@ -86,7 +86,7 @@ const categoryColor = (cat: number) => {
   if (cat >= 2) return "bg-orange-500";
   if (cat >= 1) return "bg-yellow-500";
   if (cat === 0) return "bg-yellow-600";
-  return "bg-gray-500";
+  return "bg-[var(--muted-foreground)]";
 };
 
 const categoryBarWidth = (cat: number) => {
@@ -104,7 +104,7 @@ const categoryColorHex = (cat: number): string => {
   if (cat >= 2) return "#f97316";
   if (cat >= 1) return "#eab308";
   if (cat === 0) return "#ca8a04";
-  return "#6b7280";
+  return "var(--muted-foreground)";
 };
 
 const oilPriceImpactBadge = (impact: OilPriceImpact) => {
@@ -116,7 +116,7 @@ const oilPriceImpactBadge = (impact: OilPriceImpact) => {
     case "low":
       return <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-yellow-900/40 text-yellow-400 border border-yellow-700/50">LOW IMPACT</span>;
     case "negligible":
-      return <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-gray-500 border border-gray-700/50">NEGLIGIBLE</span>;
+      return <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-[var(--muted-foreground)] border border-gray-700/50">NEGLIGIBLE</span>;
   }
 };
 
@@ -125,7 +125,7 @@ const portStatusStyle = (status: string) => {
     case "Open": return "bg-green-900/50 text-green-400 border border-green-700/50";
     case "Restricted": return "bg-yellow-900/40 text-yellow-400 border border-yellow-700/50";
     case "Closed": return "bg-red-900/40 text-red-400 border border-red-700/50";
-    default: return "text-gray-400";
+    default: return "text-[var(--muted-foreground)]";
   }
 };
 
@@ -210,23 +210,23 @@ export default function MeteorologicalImpact() {
   const filteredStorms = storms.filter((s) => activeRegions.has(s.region));
 
   return (
-    <div className="space-y-6 font-mono text-[#e2e8f0]">
+    <div className="space-y-6 font-mono text-[var(--foreground)]">
       {/* Storm Tracking */}
-      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#1e1e1e] flex items-center justify-between">
-          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
             Storm Tracking — Active Weather Systems
           </h2>
-          <span className="text-[10px] text-gray-500">{storms.length} systems tracked</span>
+          <span className="text-[10px] text-[var(--muted-foreground)]">{storms.length} systems tracked</span>
         </div>
 
         {/* Storm Map */}
-        <div className="border-b border-[#1e1e1e]">
+        <div className="border-b border-[var(--border)]">
           <div id="storm-map" style={{ height: 280, width: "100%" }} />
         </div>
 
         {/* Region Filter Toggles */}
-        <div className="px-4 py-3 border-b border-[#1e1e1e]">
+        <div className="px-4 py-3 border-b border-[var(--border)]">
           <div className="flex flex-wrap gap-2">
             {ALL_STORM_REGIONS.map((reg) => {
               const active = activeRegions.has(reg);
@@ -236,8 +236,8 @@ export default function MeteorologicalImpact() {
                   onClick={() => toggleRegion(reg)}
                   className={`px-3 py-1.5 rounded text-xs border transition-colors ${
                     active
-                      ? "bg-[#d97706]/10 text-[#d97706] border-[#d97706]/40"
-                      : "bg-[#0a0a0a] text-gray-600 border-[#1e1e1e]"
+                      ? "bg-[var(--gold)]/10 text-[var(--gold)] border-[var(--gold)]/40"
+                      : "bg-[var(--card)] text-gray-600 border-[var(--border)]"
                   }`}
                 >
                   {reg}
@@ -247,16 +247,16 @@ export default function MeteorologicalImpact() {
           </div>
         </div>
 
-        <div className="divide-y divide-[#1e1e1e]">
+        <div className="divide-y divide-[var(--border)]">
           {filteredStorms.map((storm) => (
             <div key={storm.designation} className="p-4 hover:bg-[#111] transition-colors">
               <div className="flex items-start justify-between gap-4 mb-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-[#e2e8f0]">{storm.name}</span>
-                    <span className="text-[10px] text-gray-500 bg-[#1e1e1e] px-1.5 py-0.5 rounded">{storm.designation}</span>
+                    <span className="text-sm font-bold text-[var(--foreground)]">{storm.name}</span>
+                    <span className="text-[10px] text-[var(--muted-foreground)] bg-[var(--border)] px-1.5 py-0.5 rounded">{storm.designation}</span>
                   </div>
-                  <div className="text-[10px] text-gray-500 mt-0.5">
+                  <div className="text-[10px] text-[var(--muted-foreground)] mt-0.5">
                     {storm.position.lat.toFixed(1)}°N, {storm.position.lon > 0 ? storm.position.lon.toFixed(1) + "°E" : Math.abs(storm.position.lon).toFixed(1) + "°W"}
                     {" — Moving "}{storm.movement}
                   </div>
@@ -266,40 +266,40 @@ export default function MeteorologicalImpact() {
                     <span className="text-xs font-bold">{storm.category}</span>
                     {oilPriceImpactBadge(storm.oilPriceImpact)}
                   </div>
-                  <div className="text-[10px] text-gray-400">
+                  <div className="text-[10px] text-[var(--muted-foreground)]">
                     {storm.windSpeed} kt / {storm.pressure} mb
                   </div>
                 </div>
               </div>
               {/* Severity bar */}
               <div className="mb-2">
-                <div className="w-full h-1.5 bg-[#1e1e1e] rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[var(--border)] rounded-full overflow-hidden">
                   <div className={`h-full rounded-full ${categoryColor(storm.categoryNum)} ${categoryBarWidth(storm.categoryNum)}`} />
                 </div>
               </div>
-              <div className="text-[10px] text-gray-400 leading-relaxed">
-                <span className="text-gray-500 uppercase font-bold tracking-wider">Threat Assessment: </span>
+              <div className="text-[10px] text-[var(--muted-foreground)] leading-relaxed">
+                <span className="text-[var(--muted-foreground)] uppercase font-bold tracking-wider">Threat Assessment: </span>
                 {storm.threat}
               </div>
             </div>
           ))}
         </div>
-        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+        <div className="px-4 py-2 border-t border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">
           Source: NHC / JTWC — Positions valid as of 12 Mar 2026 06:00 UTC
         </div>
       </div>
 
       {/* Climate Anomalies */}
-      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#1e1e1e]">
-          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border)]">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
             Climate Anomalies — Demand Center Temperature Monitor
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-[#1e1e1e] text-gray-500 uppercase tracking-wider">
+              <tr className="border-b border-[var(--border)] text-[var(--muted-foreground)] uppercase tracking-wider">
                 <th className="px-4 py-2 text-left">Region</th>
                 <th className="px-4 py-2 text-right">Current</th>
                 <th className="px-4 py-2 text-right">Normal</th>
@@ -312,14 +312,14 @@ export default function MeteorologicalImpact() {
               {climateAnomalies.map((a) => {
                 const anomaly = a.currentTemp - a.normalTemp;
                 const isCold = anomaly < 0;
-                const anomalyColor = isCold ? "text-blue-400" : anomaly > 0 ? "text-red-400" : "text-gray-500";
+                const anomalyColor = isCold ? "text-blue-400" : anomaly > 0 ? "text-red-400" : "text-[var(--muted-foreground)]";
                 const anomalyBg = isCold ? "bg-blue-950/20" : anomaly > 2 ? "bg-red-950/20" : "";
 
                 return (
-                  <tr key={a.region} className={`border-b border-[#1e1e1e]/50 hover:bg-[#111] transition-colors ${anomalyBg}`}>
-                    <td className="px-4 py-2 font-medium text-[#e2e8f0]">{a.region}</td>
+                  <tr key={a.region} className={`border-b border-[var(--border)]/50 hover:bg-[#111] transition-colors ${anomalyBg}`}>
+                    <td className="px-4 py-2 font-medium text-[var(--foreground)]">{a.region}</td>
                     <td className="px-4 py-2 text-right tabular-nums">{a.currentTemp}°{a.unit}</td>
-                    <td className="px-4 py-2 text-right tabular-nums text-gray-500">{a.normalTemp}°{a.unit}</td>
+                    <td className="px-4 py-2 text-right tabular-nums text-[var(--muted-foreground)]">{a.normalTemp}°{a.unit}</td>
                     <td className={`px-4 py-2 text-right tabular-nums font-bold ${anomalyColor}`}>
                       {anomaly > 0 ? "+" : ""}{anomaly}°{a.unit}
                     </td>
@@ -330,36 +330,36 @@ export default function MeteorologicalImpact() {
                         {a.hddCdd} {a.hddCddValue}
                       </span>
                     </td>
-                    <td className="px-4 py-2 text-gray-400 text-[10px] max-w-[300px]">{a.demandImpact}</td>
+                    <td className="px-4 py-2 text-[var(--muted-foreground)] text-[10px] max-w-[300px]">{a.demandImpact}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+        <div className="px-4 py-2 border-t border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">
           HDD = Heating Degree Days (cold) | CDD = Cooling Degree Days (warm) — Weekly cumulative vs 10yr baseline
         </div>
       </div>
 
       {/* Port Closures */}
-      <div className="bg-[#0a0a0a] border border-[#1e1e1e] rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#1e1e1e] flex items-center justify-between">
-          <h2 className="text-sm font-bold tracking-wider uppercase text-[#d97706]">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+          <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)]">
             Port & Terminal Status — Export Infrastructure
           </h2>
-          <span className="text-[10px] text-gray-500">
+          <span className="text-[10px] text-[var(--muted-foreground)]">
             {portTerminals.filter(p => p.status !== "Open").length > 0
               ? <span className="text-yellow-400">{portTerminals.filter(p => p.status !== "Open").length} terminal(s) restricted/closed</span>
               : <span className="text-green-400">All terminals operational</span>
             }
           </span>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#1e1e1e]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--border)]">
           {portTerminals.map((port) => (
-            <div key={port.name} className="bg-[#0a0a0a] p-4">
+            <div key={port.name} className="bg-[var(--card)] p-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-[#e2e8f0]">{port.name}</span>
+                <span className="text-xs font-bold text-[var(--foreground)]">{port.name}</span>
                 <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide ${portStatusStyle(port.status)}`}>
                   {port.status}
                 </span>
@@ -367,14 +367,14 @@ export default function MeteorologicalImpact() {
               {port.reason && (
                 <div className="text-[10px] text-yellow-400/80 mb-1.5">{port.reason}</div>
               )}
-              <div className="flex items-center gap-4 text-[10px] text-gray-500">
+              <div className="flex items-center gap-4 text-[10px] text-[var(--muted-foreground)]">
                 <span>{port.weather}</span>
                 <span>Wave: {port.waveHeight}m</span>
               </div>
             </div>
           ))}
         </div>
-        <div className="px-4 py-2 border-t border-[#1e1e1e] text-[10px] text-gray-500">
+        <div className="px-4 py-2 border-t border-[var(--border)] text-[10px] text-[var(--muted-foreground)]">
           Source: Port authorities, NOAA, WMO — Updated every 30 min
         </div>
       </div>
