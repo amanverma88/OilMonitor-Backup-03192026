@@ -137,33 +137,84 @@ const PORTFOLIO_INDICES: PortfolioIndex[] = [
   },
 ];
 
-// --- Analyst Commentary ---
-interface CommentaryItem {
-  timestamp: string;
+// --- Consolidated News & Analyst Commentary Feed ---
+type FeedType = "news" | "analyst";
+type Signal = "bullish" | "bearish" | "neutral";
+
+interface FeedItem {
+  type: FeedType;
+  time: string;
   source: string;
-  text: string;
+  headline: string;
+  signal: Signal;
+  reportUrl?: string;
+  reportLabel?: string;
 }
 
-const ANALYST_COMMENTARY: CommentaryItem[] = [
+const MACRO_FEED: FeedItem[] = [
   {
-    timestamp: "2026-03-13 08:45 UTC",
-    source: "Goldman Sachs Research",
-    text: "Fed policy pivot remains the key catalyst for crude. A dovish tilt in June could weaken USD and push Brent toward $82/bbl by Q3, but any re-acceleration in core PCE delays the timeline significantly.",
+    type: "analyst",
+    time: "08:45 UTC",
+    source: "Goldman Sachs",
+    headline: "Fed pivot key catalyst for crude — dovish June tilt could push Brent to $82/bbl by Q3",
+    signal: "bullish",
+    reportUrl: "#",
+    reportLabel: "GS Commodities Outlook Q2 2026",
   },
   {
-    timestamp: "2026-03-13 07:30 UTC",
-    source: "Morgan Stanley Commodities",
-    text: "China's Caixin Manufacturing PMI at 51.4 signals continued industrial recovery. We estimate incremental crude demand of 200 kbd if expansion holds through Q2, with diesel and naphtha leading the pull.",
+    type: "news",
+    time: "10:32 UTC",
+    source: "Reuters",
+    headline: "US DOE weekly: crude stocks draw 3.2mb vs 1.8mb exp; Cushing -1.1mb",
+    signal: "bullish",
   },
   {
-    timestamp: "2026-03-12 18:15 UTC",
+    type: "analyst",
+    time: "07:30 UTC",
+    source: "Morgan Stanley",
+    headline: "China Caixin PMI 51.4 — est. +200 kbd incremental crude demand if expansion holds through Q2",
+    signal: "bullish",
+    reportUrl: "#",
+    reportLabel: "MS Asia Demand Monitor",
+  },
+  {
+    type: "news",
+    time: "12:41 UTC",
+    source: "Bloomberg",
+    headline: "China March crude imports surge to 11.4mb/d; Shandong teapots ramp on improved margins",
+    signal: "bullish",
+  },
+  {
+    type: "news",
+    time: "13:42 UTC",
+    source: "S&P Global",
+    headline: "Fed minutes reveal hawkish bias; markets price 60% chance of June rate hold",
+    signal: "bearish",
+  },
+  {
+    type: "analyst",
+    time: "18:15 UTC",
     source: "ING Economics",
-    text: "European industrial production remains a drag — German factory orders fell 1.2% MoM. Gasoil cracks in NWE are compressed, reflecting weak manufacturing throughput and elevated ARA inventories.",
+    headline: "EU industrial drag — German factory orders -1.2% MoM. NWE gasoil cracks compressed",
+    signal: "bearish",
+    reportUrl: "#",
+    reportLabel: "ING European Macro Weekly",
   },
   {
-    timestamp: "2026-03-12 14:00 UTC",
-    source: "JP Morgan EM Strategy",
-    text: "EM growth outlook is bifurcated. India and SE Asia remain bright spots for oil demand growth (+3.2% YoY), while Latin American fiscal stress and Nigerian output disruptions create offsetting headwinds.",
+    type: "news",
+    time: "11:21 UTC",
+    source: "S&P Global",
+    headline: "ECB Lagarde: rate cut path unchanged; EUR -0.4% supports dollar-priced crude",
+    signal: "neutral",
+  },
+  {
+    type: "analyst",
+    time: "14:00 UTC",
+    source: "JP Morgan",
+    headline: "EM demand bifurcated — India/SE Asia +3.2% YoY vs LatAm fiscal stress headwinds",
+    signal: "neutral",
+    reportUrl: "#",
+    reportLabel: "JPM EM Oil Demand Tracker",
   },
 ];
 
@@ -218,6 +269,34 @@ function TrendArrow({ value }: { value: number }) {
   return <span className="text-[var(--muted-foreground)]">&#9654;</span>;
 }
 
+function SignalBadge({ signal }: { signal: Signal }) {
+  const cls =
+    signal === "bullish"
+      ? "bg-[#22c55e]/10 text-[#22c55e] border-[#22c55e]/30"
+      : signal === "bearish"
+        ? "bg-[#dc2626]/10 text-[#dc2626] border-[#dc2626]/30"
+        : "bg-[var(--muted-foreground)]/10 text-[var(--muted-foreground)] border-[var(--muted-foreground)]/30";
+  const icon = signal === "bullish" ? "\u25B2" : signal === "bearish" ? "\u25BC" : "\u25C6";
+  const label = signal === "bullish" ? "BULL" : signal === "bearish" ? "BEAR" : "NTRL";
+  return (
+    <span className={`inline-flex items-center gap-1 text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded border ${cls}`}>
+      {icon} {label}
+    </span>
+  );
+}
+
+function TypeBadge({ type }: { type: FeedType }) {
+  return type === "analyst" ? (
+    <span className="text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-[var(--gold)]/15 text-[var(--gold)]">
+      ANALYST
+    </span>
+  ) : (
+    <span className="text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded bg-[#3b82f6]/15 text-[#3b82f6]">
+      NEWS
+    </span>
+  );
+}
+
 export default function MacroeconomicIndicators() {
   return (
     <div className="font-mono min-h-screen bg-[var(--background)] text-[var(--foreground)] p-6 space-y-8">
@@ -231,23 +310,40 @@ export default function MacroeconomicIndicators() {
         </p>
       </div>
 
-      {/* Analyst Commentary Feed — moved to top */}
+      {/* News & Analyst Commentary Feed */}
       <section>
         <h2 className="text-sm font-bold tracking-wider uppercase text-[var(--gold)] mb-4">
-          Analyst Commentary Feed
+          News &amp; Analyst Commentary Feed
         </h2>
         <div className="bg-[var(--card)] border border-[var(--border)] rounded-lg divide-y divide-[var(--border)]/50">
-          {ANALYST_COMMENTARY.map((item, idx) => (
-            <div key={idx} className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-[var(--gold)]">
-                  {item.source}
-                </span>
-                <span className="text-xs text-[var(--muted-foreground)]">{item.timestamp}</span>
+          {MACRO_FEED.map((item, idx) => (
+            <div key={idx} className="px-4 py-3 flex items-start gap-3 hover:bg-[var(--accent)]/30 transition-colors">
+              {/* Signal */}
+              <div className="pt-0.5 shrink-0">
+                <SignalBadge signal={item.signal} />
               </div>
-              <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-                {item.text}
-              </p>
+
+              {/* Content */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <TypeBadge type={item.type} />
+                  <span className="text-[11px] font-bold text-[var(--foreground)]">{item.source}</span>
+                  <span className="text-[10px] text-[var(--muted-foreground)]">{item.time}</span>
+                </div>
+                <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">{item.headline}</p>
+                {item.reportUrl && (
+                  <a
+                    href={item.reportUrl}
+                    className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold tracking-wider text-[var(--gold)] hover:underline"
+                  >
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    {item.reportLabel}
+                  </a>
+                )}
+              </div>
             </div>
           ))}
         </div>

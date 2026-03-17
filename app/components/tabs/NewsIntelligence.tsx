@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 // --- Types ---
-type Category = "Geopolitics" | "Macro" | "Infrastructure Disruptions" | "Supply Shocks";
+type Category = "Geopolitics" | "Infrastructure Disruptions" | "Supply Shocks";
 type Region = "GOM" | "ME" | "N. Sea" | "Africa";
 
 type Signal = "bullish" | "bearish" | "neutral";
@@ -29,14 +29,12 @@ function isTier1(source: string): boolean {
 // --- Category colors for left border ---
 const categoryBorderColor: Record<Category, string> = {
   Geopolitics: "border-l-[var(--gold)]",
-  Macro: "border-l-[#3b82f6]",
   "Infrastructure Disruptions": "border-l-[#dc2626]",
   "Supply Shocks": "border-l-[#a855f7]",
 };
 
 const categoryBadgeColor: Record<Category, string> = {
   Geopolitics: "bg-[var(--gold)]/15 text-[var(--gold)]",
-  Macro: "bg-[#3b82f6]/15 text-[#3b82f6]",
   "Infrastructure Disruptions": "bg-[#dc2626]/15 text-[#dc2626]",
   "Supply Shocks": "bg-[#a855f7]/15 text-[#a855f7]",
 };
@@ -76,16 +74,6 @@ const newsData: NewsItem[] = [
     signal: "bullish",
   },
   {
-    id: 4,
-    time: "13:42 UTC",
-    source: "S&P Global",
-    headline: "US Fed minutes reveal hawkish bias; markets now pricing 60% chance of June rate hold",
-    category: "Macro",
-    region: "GOM",
-    tier: 1,
-    signal: "bearish",
-  },
-  {
     id: 5,
     time: "13:29 UTC",
     source: "TankerTrackers",
@@ -113,16 +101,6 @@ const newsData: NewsItem[] = [
     category: "Infrastructure Disruptions",
     region: "N. Sea",
     tier: 2,
-    signal: "bullish",
-  },
-  {
-    id: 8,
-    time: "12:41 UTC",
-    source: "Bloomberg",
-    headline: "China March crude imports surge to 11.4mb/d; Shandong teapot refiners ramp on improved margins",
-    category: "Macro",
-    region: "ME",
-    tier: 1,
     signal: "bullish",
   },
   {
@@ -166,16 +144,6 @@ const newsData: NewsItem[] = [
     signal: "bullish",
   },
   {
-    id: 13,
-    time: "11:21 UTC",
-    source: "S&P Global",
-    headline: "ECB Lagarde signals rate cut path unchanged; euro weakens 0.4% supporting dollar-priced crude",
-    category: "Macro",
-    region: "N. Sea",
-    tier: 1,
-    signal: "neutral",
-  },
-  {
     id: 14,
     time: "11:05 UTC",
     source: "Bloomberg",
@@ -194,16 +162,6 @@ const newsData: NewsItem[] = [
     region: "Africa",
     tier: 2,
     signal: "neutral",
-  },
-  {
-    id: 16,
-    time: "10:32 UTC",
-    source: "Reuters",
-    headline: "US DOE weekly report: crude stocks draw 3.2mb vs 1.8mb expected; Cushing down 1.1mb",
-    category: "Macro",
-    region: "GOM",
-    tier: 1,
-    signal: "bullish",
   },
   {
     id: 17,
@@ -230,7 +188,6 @@ const newsData: NewsItem[] = [
 // --- Categories and Regions ---
 const ALL_CATEGORIES: Category[] = [
   "Geopolitics",
-  "Macro",
   "Infrastructure Disruptions",
   "Supply Shocks",
 ];
